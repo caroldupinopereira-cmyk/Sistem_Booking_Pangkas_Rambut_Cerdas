@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
     {% include "_stream_hero.html" %}
-    <div class="site-main">
+    <div class="site-main home-services">
     {% if shop.sample_settings=="1" %}
         <div class="notice">
             <b>Konfigurasi contoh.</b> Nama kapster, harga, durasi, dan jam kerja perlu disesuaikan admin. Belum ada data pelanggan buatan.{% if not has_admin %} <a href="{{ url_for('setup') }}">Buat akun admin {{ icon("arrow-right") }}</a>
@@ -20,35 +20,43 @@
         {% endfor %}
     </section>
 {% endif %}
-<section id="booking" class="booking-layout">
+<section id="booking" class="booking-layout home-booking" aria-labelledby="services-title">
     <aside class="booking-intro">
-        <span class="eyebrow">LAYANAN & INFORMASI</span>
-        <h2>Satu jadwal.<br>Satu langkah<br>lebih siap.</h2>
-        <p>Booking dilakukan lewat dasbor pelanggan agar jadwal, email konfirmasi, dan riwayat tersimpan rapi di akun Anda.</p>
-        <div class="info-card"><span>{{ icon("mail") }}</span><div><b>Pengingat sebelum datang</b><p>2 jam sebelum jadwal, untuk booking yang memenuhi ketentuan.</p></div></div>
-        <div class="info-card"><span>{{ icon("refresh") }}</span><div><b>Rencana bisa berubah</b><p>Ubah atau batalkan paling lambat 1 jam sebelumnya.</p></div></div>
-        <div class="location">
+        <div data-reveal><span class="eyebrow">LAYANAN & INFORMASI</span>
+        <h2>Gaya baru.<br> Waktu lebih<br> <em>terencana.</em></h2>
+        <p>Pilih perawatan yang kamu butuhkan. Booking lewat akunmu, lalu datang sesuai jadwal.</p></div>
+        <div class="info-card" data-reveal><span>{{ icon("mail") }}</span><div><b>Pengingat sebelum datang</b><p>2 jam sebelum jadwal, untuk booking yang memenuhi ketentuan.</p></div></div>
+        <div class="info-card" data-reveal><span>{{ icon("refresh") }}</span><div><b>Rencana bisa berubah</b><p>Ubah atau batalkan paling lambat 1 jam sebelumnya.</p></div></div>
+        <div class="location" data-reveal>
             <span class="eyebrow">TEMUKAN KAMI</span>
             <p>{{ shop.address }}</p>
             {% if shop.admin_email %}<a href="mailto:{{ shop.admin_email }}" rel="noreferrer">Hubungi admin {{ icon("mail") }}</a>{% endif %}
         </div>
     </aside>
     <div class="booking-panel">
-        <span class="eyebrow">LAYANAN KAMI</span>
-        <h2>Harga & kapster</h2>
-        <div class="service-options" style="margin-bottom:18px">
+        <div class="catalogue-heading" data-reveal>
+            <div><span class="eyebrow">PILIH PERAWATANMU</span><h2 id="services-title">Harga & kapster</h2></div>
+            <span class="catalogue-tag">{{ icon("scissors") }} Ruang untuk tampil rapi</span>
+        </div>
+        <div class="service-catalogue">
             {% for s in services %}
-                <div class="service-option" style="cursor:default"><span class="service-icon">{{ icon("droplet" if "keramas" in s.name|lower else "scissors") }}</span><strong>{{ s.name }}</strong><span class="muted">{{ s.duration }} menit</span><b>{{ s.price|rupiah }}</b></div>
+                <article class="catalogue-service" data-reveal>
+                    <span class="catalogue-icon" aria-hidden="true">{{ icon("droplet" if "keramas" in s.name|lower else "scissors") }}</span>
+                    <div class="catalogue-detail"><h3>{{ s.name }}</h3><span class="catalogue-duration">{{ icon("clock") }} {{ s.duration }} menit</span></div>
+                    <div class="catalogue-price"><small>Harga layanan</small><strong>{{ s.price|rupiah }}</strong></div>
+                </article>
             {% else %}
-                <p>Belum ada layanan aktif.</p>
+                <p class="muted">Belum ada layanan aktif.</p>
             {% endfor %}
         </div>
-        <p><b>Kapster:</b> {{ barbers|map(attribute='name')|join(', ') if barbers else 'Belum tersedia' }}</p>
-        <div class="booking-policy"><b>Mulai booking</b><p>Masuk atau daftar untuk memilih slot, menerima konfirmasi email, dan mengelola jadwal di dasbor.</p></div>
+        <div class="catalogue-team" data-reveal><span class="eyebrow">KAPSTER KAMI</span><div class="catalogue-barbers">
+            {% for barber in barbers %}<span class="catalogue-barber"><span class="barber-avatar" aria-hidden="true">{{ barber.name[0]|upper }}</span>{{ barber.name }}</span>{% else %}<span class="muted">Belum tersedia</span>{% endfor %}
+        </div></div>
+        <div class="booking-policy" data-reveal><b>Mulai booking</b><p>Masuk atau daftar untuk memilih slot, menerima konfirmasi email, dan mengelola jadwal di dasbor.</p></div>
         {% if is_customer %}
-            <a class="btn primary wide" href="{{ url_for('dasbor') }}">Buka dasbor untuk booking <span>{{ icon("arrow-right") }}</span></a>
+            <a data-reveal class="btn primary wide catalogue-cta" href="{{ url_for('dasbor') }}">Buka dasbor untuk booking <span>{{ icon("arrow-right") }}</span></a>
         {% else %}
-            <a class="btn primary wide" href="{{ url_for('masuk') }}">Masuk atau daftar untuk booking <span>{{ icon("arrow-right") }}</span></a>
+            <a data-reveal class="btn primary wide catalogue-cta" href="{{ url_for('masuk') }}">Masuk atau daftar untuk booking <span>{{ icon("arrow-right") }}</span></a>
         {% endif %}
     </div>
 </section>

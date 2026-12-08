@@ -226,3 +226,22 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
     setInterval(refreshCustomerNotifications,30000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCustomerNotifications();});
 })();
+
+// Reveal homepage sections once as they enter the viewport. Content stays
+// visible when JavaScript, IntersectionObserver, or motion is unavailable.
+(() => {
+    const items = document.querySelectorAll('.home-services [data-reveal]');
+    if (!items.length || !('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+        }
+    }, {threshold: 0.12});
+    items.forEach((item, index) => {
+        item.style.setProperty('--reveal-delay', `${(index % 3) * 65}ms`);
+        observer.observe(item);
+    });
+})();
