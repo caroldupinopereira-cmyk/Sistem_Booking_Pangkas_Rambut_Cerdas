@@ -2,12 +2,6 @@
 {% block content %}
     {% include "_stream_hero.html" %}
     <div class="site-main home-services">
-    {% if shop.sample_settings=="1" %}
-        <div class="notice">
-            <b>Konfigurasi contoh.</b> Nama kapster, harga, durasi, dan jam kerja perlu disesuaikan admin. Belum ada data pelanggan buatan.{% if not has_admin %} <a href="{{ url_for('setup') }}">Buat akun admin {{ icon("arrow-right") }}</a>
-    {% endif %}
-    </div>
-{% endif %}
 {% if promos %}
     <section class="promo-strip">
         {% for p in promos %}
