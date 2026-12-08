@@ -1,0 +1,16 @@
+<div class="auth-art customer-auth-art">
+    <img class="customer-auth-image" src="{{ url_for('static', filename='hero/images/1585747860715-2ba37e788b70.jpg') }}" alt="" width="800" height="1000" decoding="async">
+    <div class="customer-auth-shade" aria-hidden="true"></div>
+    <div class="customer-auth-brand"><span>{{ icon('scissors') }}</span><div>{{ shop.shop_name }}<small>BOOKING & GROOMING</small></div></div>
+    <div class="customer-auth-story">
+        <span class="auth-story-label"><span aria-hidden="true"></span> GAYA BARU, MULAI DI SINI</span>
+        <h1>{{ 'Akun baru.' if auth_register else 'Selamat datang.' }}<br><em>Gaya tetap kamu.</em></h1>
+        <p>{{ 'Buat akun untuk memilih layanan, melihat harga, dan menemukan jadwal yang pas.' if auth_register else 'Satu akun untuk jadwal yang lebih rapi. Pilih perawatan, booking, lalu datang sesuai rencana.' }}</p>
+        <div class="customer-auth-benefits">
+            <span>{{ icon('check') }} Pilih layanan & kapster</span>
+            <span>{{ icon('check') }} Atur jadwal lewat dasbor</span>
+            <span>{{ icon('check') }} Lihat riwayat booking</span>
+        </div>
+    </div>
+    <a class="customer-auth-home" href="{{ url_for('home') }}">{{ icon('arrow-left') }} Kembali ke beranda</a>
+</div>

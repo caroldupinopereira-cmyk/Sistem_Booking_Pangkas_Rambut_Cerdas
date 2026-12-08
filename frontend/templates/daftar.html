@@ -1,32 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Daftar akun{% endblock %}
 {% block content %}
-<section class="auth-wrap">
-    <div class="auth-art">
-        <span class="eyebrow">AKUN PELANGGAN</span>
-        <h1>Buat akun<br><em>booking.</em></h1>
-        <p>Email akan diverifikasi agar konfirmasi dan pengingat sampai ke pemiliknya.</p>
-        <span class="auth-scissors">{{ icon("scissors") }}</span>
-    </div>
-    <div class="auth-form">
-        <span class="eyebrow">DAFTAR</span>
-        <h2>Mulai dari akunmu.</h2>
+<section class="auth-wrap customer-auth customer-auth-register" aria-labelledby="customer-auth-title">
+    {% with auth_register=true %}{% include "_customer_auth_art.html" %}{% endwith %}
+    <div class="auth-form customer-auth-form">
+        <nav class="customer-auth-tabs" aria-label="Akun pelanggan"><a href="{{ url_for('masuk') }}">Masuk</a><a href="{{ url_for('daftar') }}" aria-current="page">Daftar akun</a></nav>
+        <span class="eyebrow">MULAI DARI AKUNMU</span>
+        <h2 id="customer-auth-title">Rencanakan gaya barumu.</h2>
+        <p class="auth-form-intro">Daftar untuk memilih layanan dan mengelola jadwalmu.</p>
         {% if google_enabled %}
             <a class="btn outline wide google-signin" href="{{ url_for('auth_google') }}">{{ icon("google") }} Masuk dengan Google</a>
-            <p class="help" style="text-align:center;margin:12px 0">atau daftar dengan email</p>
+            <div class="auth-divider"><span>atau daftar dengan email</span></div>
         {% endif %}
         <form method="post">
             {{ csrf_field() }}
-            <label>Nama<input name="name" minlength="2" maxlength="80" autocomplete="name" value="{{ name|default('') }}" required></label>
-            <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" value="{{ email|default('') }}" required></label>
-            <label>Password<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
-            <label>Ulangi password<input name="confirm" type="password" minlength="10" autocomplete="new-password" required></label>
-            <label class="check"><input type="checkbox" name="email_consent" value="1"> Saya ingin menerima pengingat sebelum jadwal lewat email.</label>
+            <label for="customer-register-name">Nama</label>
+            <div class="auth-input-wrap"><span class="auth-input-icon">{{ icon('user') }}</span><input id="customer-register-name" name="name" minlength="2" maxlength="80" autocomplete="name" placeholder="Nama lengkap" value="{{ name|default('') }}" required></div>
+            <label for="customer-register-email">Email</label>
+            <div class="auth-input-wrap"><span class="auth-input-icon">{{ icon('mail') }}</span><input id="customer-register-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="nama@email.com" value="{{ email|default('') }}" required></div>
+            <label for="customer-register-password">Password</label>
+            <div class="auth-input-wrap"><span class="auth-input-icon">{{ icon('lock') }}</span><input id="customer-register-password" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="Minimal 10 karakter" required><button class="auth-password-toggle" type="button" data-password-toggle aria-controls="customer-register-password" aria-pressed="false" aria-label="Tampilkan password">{{ icon('eye') }}<span data-password-label>Tampilkan</span></button></div>
+            <label for="customer-register-confirm">Ulangi password</label>
+            <div class="auth-input-wrap"><span class="auth-input-icon">{{ icon('lock') }}</span><input id="customer-register-confirm" name="confirm" type="password" minlength="10" autocomplete="new-password" placeholder="Ulangi password kamu" required><button class="auth-password-toggle" type="button" data-password-toggle aria-controls="customer-register-confirm" aria-pressed="false" aria-label="Tampilkan password">{{ icon('eye') }}<span data-password-label>Tampilkan</span></button></div>
+            <label class="check auth-reminder"><input type="checkbox" name="email_consent" value="1"> Saya ingin menerima pengingat sebelum jadwal lewat email.</label>
             <p class="help">Konfirmasi, perubahan jadwal, dan pembatalan booking online tetap dikirim ke email akun Anda.</p>
             <p class="help">Password minimal 10 karakter. Setelah daftar, kami kirim kode verifikasi 6 digit ke email Anda.</p>
-            <button class="btn primary wide">Daftar & kirim kode {{ icon("arrow-right") }}</button>
+            <button class="btn primary wide auth-submit" type="submit">Daftar & kirim kode {{ icon("arrow-right") }}</button>
         </form>
-        <p class="help">Sudah punya akun? <a href="{{ url_for('masuk') }}">Masuk</a></p>
+        <p class="auth-account-switch">Sudah punya akun? <a href="{{ url_for('masuk') }}">Masuk ke akunmu {{ icon('arrow-right') }}</a></p>
     </div>
 </section>
 {% endblock %}

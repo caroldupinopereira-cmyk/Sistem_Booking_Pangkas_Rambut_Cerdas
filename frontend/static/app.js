@@ -280,3 +280,16 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
             event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
     });
 })();
+
+// Password visibility is local to each field; credentials stay in the form.
+document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+        const input = document.getElementById(button.getAttribute('aria-controls'));
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+        button.querySelector('[data-password-label]').textContent = show ? 'Sembunyikan' : 'Tampilkan';
+    });
+});
