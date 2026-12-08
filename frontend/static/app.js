@@ -245,3 +245,38 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
         observer.observe(item);
     });
 })();
+
+// Haircut references: filtering and a keyboard-accessible native dialog.
+(() => {
+    const gallery = document.querySelector('[data-hair-gallery]');
+    if (!gallery) return;
+    const cards = [...gallery.querySelectorAll('[data-hair-category]')];
+    const filters = [...gallery.querySelectorAll('[data-hair-filter]')];
+    const status = gallery.querySelector('[data-hair-status]');
+    gallery.querySelector('.hair-filters').hidden = false;
+    filters.forEach(button => button.addEventListener('click', () => {
+        const category = button.dataset.hairFilter;
+        filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+        cards.forEach(card => { card.hidden = category !== 'all' && card.dataset.hairCategory !== category; });
+        status.textContent = `${cards.filter(card => !card.hidden).length} referensi model rambut ditampilkan.`;
+    }));
+    const dialog = gallery.querySelector('[data-hair-dialog]');
+    if (typeof dialog.showModal !== 'function') return;
+    gallery.querySelectorAll('[data-hair-view]').forEach(button => {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            const card = button.closest('.hair-card'), image = card.querySelector('img');
+            const detailImage = dialog.querySelector('[data-hair-detail-image]');
+            detailImage.src = image.src; detailImage.alt = image.alt;
+            dialog.querySelector('#hair-detail-title').textContent = card.querySelector('h3').textContent;
+            dialog.querySelector('[data-hair-detail-description]').textContent = card.querySelector('.hair-description').textContent;
+            dialog.showModal();
+        });
+    });
+    dialog.querySelector('[data-hair-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+    });
+})();

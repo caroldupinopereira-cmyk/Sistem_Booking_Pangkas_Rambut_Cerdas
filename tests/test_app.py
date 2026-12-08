@@ -930,6 +930,20 @@ class BookingTests(unittest.TestCase):
         self.assertIn("Pelanggan masuk dengan Google", page)
         self.assertIn('href="/masuk"', page)
 
+    def test_home_has_haircut_references_with_local_images(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="model-rambut"', page)
+        self.assertEqual(page.count('class="hair-card"'), 4)
+        self.assertIn('data-hair-dialog', page)
+        self.assertIn('data-hair-filter="natural"', page)
+        for slug in ("classic-fade", "slick-back", "curly-texture", "short-fade"):
+            response = self.client.get("/static/hairstyles/" + slug + ".jpg")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.mimetype, "image/jpeg")
+            response.close()
+        self.assertIn("Foto sebagai referensi gaya", page)
+        self.assertIn('id="booking"', page)
+
     def test_home_shows_stream_hero_and_keeps_services(self):
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="hero-root"', page)

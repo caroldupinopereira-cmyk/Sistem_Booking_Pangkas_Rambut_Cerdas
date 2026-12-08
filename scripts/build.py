@@ -12,6 +12,7 @@ def main():
     for name in ("style.css", "app.js", "admin-icon.svg", "logo-barbershop.png"):
         copyfile(ROOT / FRONTEND / STATIC / name, target / name)
     copytree(ROOT / FRONTEND / STATIC / "hero", target / "hero", dirs_exist_ok=True)
+    copytree(ROOT / FRONTEND / STATIC / "hairstyles", target / "hairstyles", dirs_exist_ok=True)
     print("Prepared public frontend assets.")
 
 if __name__ == "__main__":

@@ -13,3 +13,6 @@
 #hero-root a:focus-visible { outline:3px solid #fff; outline-offset:5px; }
 #hero-root .hero-button:hover { filter:brightness(.92); }
 .hero-page-main { max-width:none!important; width:100%!important; padding:0!important; margin:0!important; }
+
+#hero-root .hero-gallery-link { display:inline-flex;align-items:center;gap:12px;color:#fff;font-size:14px;padding:10px 0;border-bottom:1px solid #8ba9ca;text-decoration:none; }
+#hero-root .hero-gallery-link:hover { color:#d2dfed; }

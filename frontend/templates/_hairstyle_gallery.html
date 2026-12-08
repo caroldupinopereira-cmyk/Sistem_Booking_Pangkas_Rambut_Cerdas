@@ -1,0 +1,40 @@
+{% set haircuts = [
+    ('classic-fade', 'Classic Fade', 'classic', 'Rapi & klasik', 'Belahan samping yang tegas dengan gradasi pendek. Referensi untuk tampilan yang rapi dan terstruktur.', 'iam luisao / Pexels', 'https://www.pexels.com/photo/man-at-barber-shop-12706272/'),
+    ('slick-back', 'Slick Back', 'classic', 'Rapi & klasik', 'Bagian atas ditata ke belakang untuk kesan bersih. Diskusikan panjang dan produk penata rambut dengan kapster.', 'Unsplash', 'https://images.unsplash.com/photo-1590540179852-2110a54f813a'),
+    ('curly-texture', 'Curly Texture', 'natural', 'Natural', 'Biarkan tekstur ikal menjadi karakter utama. Panjang dan bentuk dapat disesuaikan dengan pola ikal rambutmu.', 'Ron Lach / Pexels', 'https://www.pexels.com/photo/a-handsome-man-with-a-curly-hair-9604179/'),
+    ('short-fade', 'Short Fade', 'classic', 'Rapi & klasik', 'Sisi pendek dengan gradasi dan bagian atas yang lebih bervolume. Bawa foto ini saat konsultasi dengan kapster.', 'Unsplash', 'https://images.unsplash.com/photo-1622296089863-eb7fc530daa8')
+] %}
+<section id="model-rambut" class="hair-gallery" aria-labelledby="hair-gallery-title" data-hair-gallery>
+    <div class="hair-gallery-heading" data-reveal>
+        <div><span class="eyebrow">TEMUKAN GAYA KAMU</span><h2 id="hair-gallery-title">Potongan baru.<br><em>Karakter kamu.</em></h2></div>
+        <p>Masih bingung mau potong apa? Jelajahi referensi berikut, lalu diskusikan pilihanmu dengan kapster.</p>
+    </div>
+    <div class="hair-filters" role="group" aria-label="Filter referensi model rambut" hidden>
+        <button type="button" data-hair-filter="all" aria-pressed="true">Semua gaya</button>
+        <button type="button" data-hair-filter="classic" aria-pressed="false">Rapi & klasik</button>
+        <button type="button" data-hair-filter="natural" aria-pressed="false">Natural</button>
+    </div>
+    <p class="sr-only" data-hair-status role="status" aria-live="polite"></p>
+    <div class="hair-grid">
+        {% for slug, name, category, label, description, credit, source in haircuts %}
+        <article class="hair-card" data-hair-category="{{ category }}" data-reveal>
+            <div class="hair-photo">
+                <img src="{{ url_for('static', filename='hairstyles/' ~ slug ~ '.jpg') }}" alt="Referensi model rambut {{ name }}" width="800" height="1000" loading="lazy" decoding="async">
+                <span class="hair-number" aria-hidden="true">0{{ loop.index }}</span>
+                <div class="hair-photo-caption"><span>{{ label }}</span><h3>{{ name }}</h3></div>
+                <button type="button" class="hair-view" aria-label="Lihat detail {{ name }}" data-hair-view hidden>{{ icon('plus') }}</button>
+            </div>
+            <p class="hair-description">{{ description }}</p>
+            <a class="hair-credit" href="{{ source }}" target="_blank" rel="noopener noreferrer">Foto: {{ credit }} {{ icon('arrow-right') }}</a>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="hair-gallery-footer" data-reveal>
+        <p><span>{{ icon('sparkles') }}</span> Foto sebagai referensi gaya. Hasil menyesuaikan jenis rambut dan konsultasi dengan kapster.</p>
+        <a class="btn hair-book" href="{{ url_for('book') }}">Sudah punya pilihan? Booking {{ icon('arrow-right') }}</a>
+    </div>
+    <dialog class="hair-dialog" aria-labelledby="hair-detail-title" data-hair-dialog>
+        <button class="hair-dialog-close" type="button" data-hair-close aria-label="Tutup detail model rambut">&times;</button>
+        <div class="hair-dialog-layout"><img data-hair-detail-image alt="" width="800" height="1000"><div class="hair-dialog-copy"><span class="eyebrow">REFERENSI GAYA</span><h2 id="hair-detail-title"></h2><p data-hair-detail-description></p><p class="muted">Tunjukkan foto referensi ini kepada kapster saat datang. Pilihan model belum disimpan ke booking.</p><a class="btn primary" href="{{ url_for('book') }}">Booking Sekarang {{ icon('arrow-right') }}</a></div></div>
+    </dialog>
+</section>

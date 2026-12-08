@@ -1,0 +1,18 @@
+[
+  {
+    "file": "classic-fade.jpg",
+    "image_url": "https://images.pexels.com/photos/12706272/pexels-photo-12706272.jpeg?auto=compress&cs=tinysrgb&w=800"
+  },
+  {
+    "file": "curly-texture.jpg",
+    "image_url": "https://images.pexels.com/photos/9604179/pexels-photo-9604179.jpeg?auto=compress&cs=tinysrgb&w=800"
+  },
+  {
+    "file": "slick-back.jpg",
+    "image_url": "https://images.unsplash.com/photo-1590540179852-2110a54f813a?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "file": "short-fade.jpg",
+    "image_url": "https://images.unsplash.com/photo-1622296089863-eb7fc530daa8?auto=format&fit=crop&w=800&q=80"
+  }
+]
