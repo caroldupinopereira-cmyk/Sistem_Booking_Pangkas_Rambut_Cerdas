@@ -335,6 +335,14 @@ def create_app(test_config=None):
             ).fetchall()
         return render_template("home.html", services=services, barbers=barbers, promos=promos)
 
+    @app.route("/hero")
+    def hero():
+        images = [
+            {"src": url_for("static", filename="hero/images/" + name.name), "alt": "Suasana dan layanan barbershop"}
+            for name in sorted((ROOT / FRONTEND / STATIC / "hero" / "images").glob("*.jpg"))
+        ]
+        return render_template("hero.html", hero_images=images)
+
     @app.route("/book", methods=["GET", "POST"])
     def book():
         return redirect(url_for("dasbor") if session.get("customer") else url_for("masuk"))

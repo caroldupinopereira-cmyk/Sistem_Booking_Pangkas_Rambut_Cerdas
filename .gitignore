@@ -15,3 +15,6 @@ backup/
 backups/
 
 public/static/
+
+node_modules/
+frontend/static/hero/

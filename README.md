@@ -122,3 +122,14 @@ Pengujian memakai database sementara dan tidak mengirim email sungguhan.
 - [Fitur, aturan booking, email, dan pengelolaan admin](docs/FEATURES.md)
 - [Deployment Vercel dan Turso](docs/DEPLOYMENT.md)
 - [Hasil pemeriksaan proyek dan prioritas perbaikan](docs/PROJECT_REVIEW.md)
+
+## Halaman hero React
+
+Halaman `/hero` memakai komponen asli `components/ui/image-stream-hero.tsx`. Folder
+`components/ui` mengikuti konvensi shadcn dan alias `@/components/ui`. React hanya
+dimuat di halaman ini. Tailwind tanpa preflight dibatasi ke `#hero-root`.
+
+Sebelum menjalankan Flask: `npm ci`, lalu `python -m scripts.build`.
+Build Vercel memasang dependensi Node (`npm ci`) sebelum build Python melalui `pyproject.toml`.
+`npm run typecheck` memeriksa TypeScript. Foto Unsplash disimpan lokal; sumber dan
+hasil verifikasi URL ada di `frontend/hero/images/sources.json`.
