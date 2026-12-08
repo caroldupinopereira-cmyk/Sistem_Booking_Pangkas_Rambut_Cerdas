@@ -930,6 +930,19 @@ class BookingTests(unittest.TestCase):
         self.assertIn("Pelanggan masuk dengan Google", page)
         self.assertIn('href="/masuk"', page)
 
+    def test_home_shows_stream_hero_and_keeps_services(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="hero-root"', page)
+        self.assertIn("hero/hero.js", page)
+        self.assertIn("Booking Sekarang", page)
+        self.assertIn('id="booking"', page)
+        self.assertIn("Harga & kapster", page)
+        self.assertNotIn("Waktu kamu,", page)
+        self.assertIn('data-booking="/book"', page)
+        self.assertIn('data-services="/#booking"', page)
+        self.assertEqual(self.client.get("/book").location, "/masuk")
+        self.assertIn('id="hero-root"', self.client.get("/hero").get_data(as_text=True))
+
     def test_project_root_resolves_from_nested_package(self):
         from backend.paths import find_root
         base = Path(self.tmp.name) / "project" / "src"

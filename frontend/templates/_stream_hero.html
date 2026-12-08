@@ -1,0 +1,5 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='hero/hero.css') }}">
+<div id="hero-root" data-images='{{ hero_images|tojson }}' data-shop="{{ shop.shop_name }}" data-booking="{{ url_for('book') }}" data-services="{{ url_for('home') }}#booking">
+    <div style="padding:80px 24px;text-align:center"><h1>Potong rambut tanpa antre.</h1><p>Booking online atau walk-in. Pilih jam, datang tepat waktu, langsung dilayani.</p><a class="btn primary" href="{{ url_for('book') }}">Booking Sekarang</a> <a class="btn" href="{{ url_for('home') }}#booking">Lihat Layanan</a></div>
+</div>
+<script type="module" src="{{ url_for('static', filename='hero/hero.js') }}"></script>

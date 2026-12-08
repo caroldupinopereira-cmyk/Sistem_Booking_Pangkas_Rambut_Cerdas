@@ -333,15 +333,17 @@ def create_app(test_config=None):
                 "SELECT * FROM promos WHERE active=1 AND date>=? ORDER BY date LIMIT 3",
                 (now().date().isoformat(),),
             ).fetchall()
-        return render_template("home.html", services=services, barbers=barbers, promos=promos)
+        return render_template("home.html", services=services, barbers=barbers, promos=promos, hero_images=hero_images())
 
-    @app.route("/hero")
-    def hero():
-        images = [
+    def hero_images():
+        return [
             {"src": url_for("static", filename="hero/images/" + name.name), "alt": "Suasana dan layanan barbershop"}
             for name in sorted((ROOT / FRONTEND / STATIC / "hero" / "images").glob("*.jpg"))
         ]
-        return render_template("hero.html", hero_images=images)
+
+    @app.route("/hero")
+    def hero():
+        return render_template("hero.html", hero_images=hero_images())
 
     @app.route("/book", methods=["GET", "POST"])
     def book():

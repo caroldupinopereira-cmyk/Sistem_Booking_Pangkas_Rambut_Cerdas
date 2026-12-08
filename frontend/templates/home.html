@@ -1,43 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
-    <section class="hero">
-        <div>
-            <div class="eyebrow">
-                <span class="status-dot"></span> POTONG RAMBUT, SESUAI RENCANA
-            </div>
-            <h1>
-                Waktu kamu,
-                <br>
-                <em>lebih terencana.</em>
-            </h1>
-            <p>Pilih layanan, temukan jam yang pas, lalu datang sesuai jadwal. Masuk atau daftar untuk mengelola booking di dasbor pribadi Anda.</p>
-            {% if is_customer %}
-                <a class="btn primary" href="{{ url_for('dasbor') }}">Buka dasbor booking <span>{{ icon("arrow-right") }}</span></a>
-            {% else %}
-                <a class="btn primary" href="{{ url_for('masuk') }}">Masuk atau daftar untuk booking <span>{{ icon("arrow-right") }}</span></a>
-            {% endif %}
-            <div class="hero-facts">
-                <span><b>01</b> Masuk akun</span>
-                <span><b>02</b> Pilih jadwal</span>
-                <span><b>03</b> Kelola di dasbor</span>
-            </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-            <div class="art-orbit orbit-one"></div>
-            <div class="art-orbit orbit-two"></div>
-            <span class="art-label">A LITTLE TIME
-                <br>
-            FOR YOURSELF.</span>
-            <span class="big-scissors">{{ icon("scissors") }}</span>
-            <div class="art-ticket">
-                <span>NEXT UP</span>
-                <strong>Your fresh start.</strong>
-                <small>Good hair. Better plans.</small>
-                <i>{{ icon("sparkles") }}</i>
-            </div>
-            <span class="art-bottom">{{ shop.shop_name }} / EVERYDAY GROOMING</span>
-        </div>
-    </section>
+    {% include "_stream_hero.html" %}
+    <div class="site-main">
     {% if shop.sample_settings=="1" %}
         <div class="notice">
             <b>Konfigurasi contoh.</b> Nama kapster, harga, durasi, dan jam kerja perlu disesuaikan admin. Belum ada data pelanggan buatan.{% if not has_admin %} <a href="{{ url_for('setup') }}">Buat akun admin {{ icon("arrow-right") }}</a>
@@ -88,4 +52,5 @@
         {% endif %}
     </div>
 </section>
+</div>
 {% endblock %}
