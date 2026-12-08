@@ -30,7 +30,7 @@ if (root) {
 
         <Button asChild className="hero-button hero-button-primary"><a href={root.dataset.booking}>Booking Sekarang</a></Button>
 
-        <Button asChild variant="outline" className="hero-button hero-button-secondary"><a href={root.dataset.services}>Lihat Layanan</a></Button>
+        <Button asChild variant="outline" className="hero-button hero-button-secondary"><a href={root.dataset.services}>Cara Booking</a></Button>
 
       </div>
 

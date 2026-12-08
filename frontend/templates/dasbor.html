@@ -36,9 +36,11 @@
     {% endif %}
 </section>
 
-<section id="buat-booking" class="panel">
+<section id="buat-booking" class="panel customer-booking">
     <span class="eyebrow">BUAT BOOKING BARU</span>
-    <h2>Pilih jadwal</h2>
+    <h2>Layanan, harga & jadwal</h2>
+    <p class="muted">Pilih layanan untuk melihat durasi dan harga, lalu tentukan kapster serta jam kedatangan.</p>
+    <p class="help">Butuh inspirasi? <a href="{{ url_for('home') }}#model-rambut">Lihat referensi model rambut {{ icon('arrow-right') }}</a></p>
     {% if cust.email_verified %}
     <form class="slot-form" method="post" action="{{ url_for('dasbor_booking') }}">
         {{ csrf_field() }}<input type="hidden" name="start" required>

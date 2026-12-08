@@ -327,13 +327,11 @@ def create_app(test_config=None):
     @app.route("/")
     def home():
         with db() as c:
-            services = c.execute("SELECT * FROM services WHERE active=1").fetchall()
-            barbers = c.execute("SELECT * FROM barbers WHERE active=1").fetchall()
             promos = c.execute(
                 "SELECT * FROM promos WHERE active=1 AND date>=? ORDER BY date LIMIT 3",
                 (now().date().isoformat(),),
             ).fetchall()
-        return render_template("home.html", services=services, barbers=barbers, promos=promos, hero_images=hero_images())
+        return render_template("home.html", promos=promos, hero_images=hero_images())
 
     def hero_images():
         return [

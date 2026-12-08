@@ -950,12 +950,35 @@ class BookingTests(unittest.TestCase):
         self.assertIn("hero/hero.js", page)
         self.assertIn("Booking Sekarang", page)
         self.assertIn('id="booking"', page)
-        self.assertIn("Harga & kapster", page)
+        self.assertIn("Tiga langkah.", page)
+        self.assertNotIn("Harga & kapster", page)
+        self.assertNotIn('class="catalogue-price"', page)
         self.assertNotIn("Waktu kamu,", page)
         self.assertIn('data-booking="/book"', page)
         self.assertIn('data-services="/#booking"', page)
         self.assertEqual(self.client.get("/book").location, "/masuk")
         self.assertIn('id="hero-root"', self.client.get("/hero").get_data(as_text=True))
+
+    def test_service_prices_are_in_customer_booking_dashboard(self):
+        with connect(self.path) as db:
+            customer_id = db.execute(
+                "INSERT INTO customers(email,name,email_verified,created) VALUES (?,?,1,?)",
+                ("prices@example.com", "Customer", stamp(BASE)),
+            ).lastrowid
+            price = db.execute("SELECT price FROM services WHERE active=1 LIMIT 1").fetchone()[0]
+        formatted_price = "Rp " + f"{price:,}".replace(",", ".")
+        guest_page = self.client.get("/").get_data(as_text=True)
+        self.assertNotIn(formatted_price, guest_page)
+        self.assertEqual(self.client.get("/dasbor").status_code, 302)
+        with self.client.session_transaction() as session:
+            session["customer"] = customer_id
+        page = self.client.get("/dasbor").get_data(as_text=True)
+        self.assertIn(formatted_price, page)
+        self.assertIn('name="service_id"', page)
+        self.assertIn('name="barber_id"', page)
+        self.assertIn('name="date"', page)
+        self.assertIn("Layanan, harga & jadwal", page)
+        self.assertNotIn(formatted_price, self.client.get("/").get_data(as_text=True))
 
     def test_project_root_resolves_from_nested_package(self):
         from backend.paths import find_root
