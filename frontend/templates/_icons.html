@@ -31,3 +31,26 @@
 {% endif %}</svg>
 {% endif %}
 {%- endmacro %}
+
+{% macro booking_icon(name) -%}
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+{% if name == 'account' %}
+<rect x="8" y="9" width="43" height="46" rx="10" fill="#fff" stroke="#173b63" stroke-width="2.5"/>
+<path d="M9 20h41" stroke="#dce6f1" stroke-width="2.5"/>
+<circle cx="16" cy="15" r="1.5" fill="#c73543"/><circle cx="22" cy="15" r="1.5" fill="#9bb0c8"/>
+<circle cx="29.5" cy="31" r="6" fill="#e8eef5" stroke="#173b63" stroke-width="2.5"/>
+<path d="M19 48v-2a10.5 10.5 0 0 1 21 0v2" fill="#e8eef5" stroke="#173b63" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="49" cy="46" r="11" fill="#c73543" stroke="#fff" stroke-width="3"/><path d="m44 46 3 3 6-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+{% elif name == 'grooming' %}
+<path d="M45 9h10v42a5 5 0 0 1-10 0V9Z" fill="#fbeff0" stroke="#c73543" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M45 17h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6" stroke="#c73543" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="14" cy="44" r="7" fill="#fff" stroke="#173b63" stroke-width="2.5"/><circle cx="30" cy="48" r="7" fill="#fff" stroke="#173b63" stroke-width="2.5"/>
+<path d="m17 38 19-25M27 41 14 12" stroke="#173b63" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="31" r="2.5" fill="#c73543"/>
+{% elif name == 'schedule' %}
+<rect x="8" y="12" width="46" height="43" rx="9" fill="#fff" stroke="#173b63" stroke-width="2.5"/>
+<path d="M9 26h44" stroke="#173b63" stroke-width="2.5"/><path d="M20 7v12m22-12v12" stroke="#173b63" stroke-width="3" stroke-linecap="round"/>
+<rect x="16" y="33" width="6" height="6" rx="2" fill="#c2d0df"/><rect x="27" y="33" width="6" height="6" rx="2" fill="#c2d0df"/><rect x="16" y="44" width="6" height="6" rx="2" fill="#c2d0df"/>
+<circle cx="47" cy="45" r="12" fill="#c73543" stroke="#fff" stroke-width="3"/><path d="m41.5 45 3.5 3.5 7-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+{% endif %}
+</svg>
+{%- endmacro %}

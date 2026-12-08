@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import booking_icon %}
 {% block content %}
     {% include "_stream_hero.html" %}
     <div class="site-main home-services">
@@ -22,9 +23,9 @@
         <p>Temukan inspirasimu di sini. Lihat harga, pilih kapster, dan atur jadwal lewat akun pelanggan.</p>
     </div>
     <div class="booking-guide-steps">
-        <article data-reveal><span class="guide-step">01</span><span class="guide-icon">{{ icon('user') }}</span><h3>Masuk ke akunmu</h3><p>Daftar atau masuk dengan email maupun Google. Verifikasi email untuk mulai booking.</p></article>
-        <article data-reveal><span class="guide-step">02</span><span class="guide-icon">{{ icon('scissors') }}</span><h3>Pilih layanan & kapster</h3><p>Lihat harga dan durasi layanan di dasbor. Tentukan perawatan dan kapster pilihanmu.</p></article>
-        <article data-reveal><span class="guide-step">03</span><span class="guide-icon">{{ icon('calendar') }}</span><h3>Atur jadwal, lalu datang</h3><p>Pilih slot yang tersedia dan konfirmasi booking. Detail jadwal tersimpan di akunmu.</p></article>
+        <article data-reveal><span class="guide-step">01</span><span class="guide-icon">{{ booking_icon('account') }}</span><h3>Masuk ke akunmu</h3><p>Daftar atau masuk dengan email maupun Google. Verifikasi email untuk mulai booking.</p></article>
+        <article data-reveal><span class="guide-step">02</span><span class="guide-icon">{{ booking_icon('grooming') }}</span><h3>Pilih layanan & kapster</h3><p>Lihat harga dan durasi layanan di dasbor. Tentukan perawatan dan kapster pilihanmu.</p></article>
+        <article data-reveal><span class="guide-step">03</span><span class="guide-icon">{{ booking_icon('schedule') }}</span><h3>Atur jadwal, lalu datang</h3><p>Pilih slot yang tersedia dan konfirmasi booking. Detail jadwal tersimpan di akunmu.</p></article>
     </div>
     <div class="booking-guide-action" data-reveal>
         {% if is_customer %}
