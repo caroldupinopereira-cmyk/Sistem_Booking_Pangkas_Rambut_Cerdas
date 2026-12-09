@@ -80,6 +80,7 @@ document.querySelectorAll('.slot-form').forEach(form => {
                     button.classList.add('selected');
                     button.setAttribute('aria-pressed', 'true');
                     start.value = slot.value;
+                    start.dispatchEvent(new Event('change', {bubbles: true}));
                     submit.disabled = false;
                 });
                 list.append(button);
@@ -228,7 +229,7 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
                 list.append(link);
             }
             if(!data.items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Belum ada perubahan dari admin.';list.append(empty);}
-            panel.querySelector('[data-customer-notifications-status]').textContent='Pembaruan diperiksa setiap 30 detik. Email operasional juga diantrekan untuk perubahan dan pembatalan booking online.';
+            panel.querySelector('[data-customer-notifications-status]').textContent=panel.dataset.demoMode==='1' ? 'Diperbarui otomatis. Email dan push tidak dikirim selama demo.' : 'Diperbarui otomatis saat halaman aktif.';
         }catch{panel.querySelector('[data-customer-notifications-status]').textContent='Pembaruan otomatis belum berhasil. Muat ulang halaman untuk melihat perubahan terbaru.';}
         finally{loading=false;}
     }
@@ -301,4 +302,30 @@ document.querySelectorAll('[data-password-toggle]').forEach(button => {
         button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
         button.querySelector('[data-password-label]').textContent = show ? 'Sembunyikan' : 'Tampilkan';
     });
+});
+
+// Keep the customer's confirmation summary in sync with the booking form.
+document.querySelectorAll('[data-booking-preview]').forEach(form => {
+    const serviceText = form.querySelector('[data-preview-service]');
+    const priceText = form.querySelector('[data-preview-price]');
+    const durationText = form.querySelector('[data-preview-duration]');
+    const scheduleText = form.querySelector('[data-preview-schedule]');
+    const currency = new Intl.NumberFormat('id-ID', {style:'currency',currency:'IDR',maximumFractionDigits:0});
+    function updatePreview() {
+        const service = form.querySelector('[name=service_id]:checked');
+        const start = form.querySelector('[name=start]').value;
+        const barber = form.querySelector('[name=barber_id]');
+        serviceText.textContent = service?.dataset.serviceName || 'Pilih layanan';
+        priceText.textContent = service ? currency.format(Number(service.dataset.servicePrice)) : '—';
+        durationText.textContent = service ? service.dataset.serviceDuration + ' menit' : 'Durasi layanan';
+        if (start && barber?.selectedOptions.length) {
+            const date = new Date(start);
+            const label = new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(date);
+            scheduleText.textContent = barber.selectedOptions[0].textContent + ' · ' + label + ' · ' + start.slice(11,16) + ' WIB';
+        } else {
+            scheduleText.textContent = 'Pilih jam tersedia untuk melanjutkan.';
+        }
+    }
+    form.addEventListener('change', updatePreview);
+    updatePreview();
 });

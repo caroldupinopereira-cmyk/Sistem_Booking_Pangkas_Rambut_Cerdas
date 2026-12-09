@@ -63,7 +63,7 @@
                 </aside>
         {% endif %}
         <main id="main"
-              class="{% if request.endpoint in ('home', 'hero') %}hero-page-main {% endif %}{% if request.path.startswith('/admin') %}admin-main{% else %}site-main{% endif %}">
+              class="{% if request.endpoint in ('home', 'hero') %}hero-page-main {% endif %}{% if request.endpoint == 'dasbor' %}customer-dashboard-page {% endif %}{% if request.path.startswith('/admin') %}admin-main{% else %}site-main{% endif %}">
             {% with flashes=get_flashed_messages(with_categories=true) %}
                 {% for category,message in flashes %}
                     <div role="{{ 'alert' if category == 'error' else 'status' }}" class="flash {{ category }}" data-flash-message>{{ message }}</div>

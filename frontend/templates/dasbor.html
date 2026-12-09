@@ -1,139 +1,130 @@
 {% extends "base.html" %}
 {% block title %}Dasbor pelanggan{% endblock %}
 {% block content %}
-<div class="page-heading">
-    <div>
-        <span class="eyebrow">DASBOR PELANGGAN</span>
-        <h1>Halo, {{ cust.name }}.</h1>
-        <p class="muted">Kelola booking, jadwal, dan profil Anda di satu tempat.</p>
+<div class="customer-dashboard">
+    <nav class="cd-nav" aria-label="Navigasi dasbor">
+        <a class="cd-nav-current" href="{{ url_for('dasbor') }}">{{ icon('dashboard') }} Ringkasan</a>
+        <a href="#buat-booking">{{ icon('plus') }} Booking baru</a>
+        <a href="#jadwal-saya">{{ icon('calendar') }} Jadwal saya</a>
+        <a href="#profil-saya">{{ icon('user') }} Profil</a>
+        <span class="cd-account-label">{{ 'AKUN DEMO' if demo_mode else 'AKUN PELANGGAN' }}</span>
+    </nav>
+
+    <header class="cd-heading">
+        <div><span class="eyebrow">RUANG UNTUK DIRIMU</span><h1>Halo, {{ cust.name }}.</h1><p>Gaya baru dimulai dari jadwal yang pas.</p></div>
+        <span class="cd-date">{{ icon('calendar') }} {{ today|replace('-', ' / ') }} <small>WIB</small></span>
+    </header>
+
+    {% if not cust.email_verified %}
+    <div class="flash error" role="alert"><b>Verifikasi email dulu untuk bisa booking.</b>
+        <form method="post" action="{{ url_for('dasbor_kirim_ulang') }}">{{ csrf_field() }}<button class="btn small outline" type="submit">Kirim ulang kode verifikasi</button></form>
     </div>
-    <a class="btn primary" href="#buat-booking">{{ icon("plus") }} Buat booking baru</a>
+    {% endif %}
+
+    <section class="cd-feature" aria-labelledby="cd-feature-title">
+        <div class="cd-feature-copy"><span class="eyebrow">LOOK GOOD. FEEL GOOD.</span><h2 id="cd-feature-title">Gaya boleh berubah.<br>Waktumu tetap berharga.</h2><p>Pilih perawatan favoritmu. Kami bantu menata jadwalnya.</p><a class="btn cd-feature-cta" href="#buat-booking">Temukan jadwalmu {{ icon('arrow-right') }}</a><span class="cd-feature-note">{{ 'Coba seluruh alur dengan akun demo.' if demo_mode else 'Pilih layanan · Pilih kapster · Tentukan waktu' }}</span></div>
+        <div class="cd-feature-photo"><img src="{{ url_for('static', filename='hero/images/1585747860715-2ba37e788b70.jpg') }}" alt="Suasana kursi dan cermin di barbershop" width="800" height="1000"><span>THE NEXT<br>GOOD LOOK.</span></div>
+    </section>
+
+    <div class="cd-metrics" aria-label="Ringkasan booking">
+        <div><span class="cd-metric-icon">{{ icon('calendar') }}</span><div><strong>{{ upcoming|length }}</strong><span>Booking mendatang</span></div><a href="#jadwal-saya" aria-label="Lihat jadwal saya">{{ icon('arrow-right') }}</a></div>
+        <div><span class="cd-metric-icon">{{ icon('check') }}</span><div><strong>{{ history_rows|selectattr('status', 'equalto', 'completed')|list|length }}</strong><span>Perawatan selesai</span></div></div>
+        <div><span class="cd-metric-icon">{{ icon('scissors') }}</span><div><strong>{{ services|length }}</strong><span>Layanan tersedia</span></div><a href="#buat-booking" aria-label="Lihat layanan">{{ icon('arrow-right') }}</a></div>
+    </div>
+
+    <div class="cd-workspace">
+        <div class="cd-main-column">
+            <section id="buat-booking" class="panel customer-booking cd-booking">
+                <div class="cd-section-heading"><div><span class="eyebrow">BOOK YOUR NEXT LOOK</span><h2>Layanan, harga & jadwal</h2></div><span class="cd-section-symbol">{{ icon('scissors') }}</span></div>
+                <p class="cd-section-intro">Sedikit waktu untuk diri sendiri. Mulai dari pilihan layananmu.</p>
+                {% if cust.email_verified %}
+                <form class="slot-form" method="post" action="{{ url_for('dasbor_booking') }}" data-booking-preview>
+                    {{ csrf_field() }}<input type="hidden" name="start" required>
+                    <div class="form-section">
+                        <h3><span class="step">01</span> Pilih layanan <small>Harga sudah ditampilkan</small></h3>
+                        <div class="service-options">
+                            {% for s in services %}
+                            <label class="service-option">
+                                <input type="radio" name="service_id" value="{{ s.id }}" data-service-name="{{ s.name }}" data-service-price="{{ s.price }}" data-service-duration="{{ s.duration }}" {% if loop.first %}checked{% endif %}>
+                                <span class="service-icon">{{ icon('droplet' if 'keramas' in s.name|lower else 'scissors') }}</span>
+                                <strong>{{ s.name }}</strong><span class="muted">{{ icon('clock') }} {{ s.duration }} menit</span><b>{{ s.price|rupiah }}</b>
+                            </label>
+                            {% else %}<p class="muted">Belum ada layanan aktif.</p>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3><span class="step">02</span> Tentukan waktu <small>Sesuai rutinitasmu</small></h3>
+                        <div class="form-grid">
+                            <label>Kapster<select name="barber_id" required>{% for k in barbers %}<option value="{{ k.id }}">{{ k.name }}</option>{% endfor %}</select></label>
+                            <label>Tanggal<input type="date" name="date" value="{{ today }}" min="{{ today }}" required></label>
+                        </div>
+                        <div class="slot-heading"><span>Jam mulai tersedia <small>WIB</small></span><span class="live-dot">Sesuai kalender</span></div>
+                        <div class="slot-list" aria-live="polite"><p class="muted">Pilih layanan dan tanggal untuk melihat jadwal.</p></div>
+                    </div>
+                    <div class="form-section cd-confirm-section">
+                        <h3><span class="step">03</span> Siap untuk booking?</h3>
+                        <div class="cd-order-preview" aria-live="polite" aria-atomic="true">
+                            <div><span class="eyebrow">PILIHANMU</span><strong data-preview-service>{{ services[0].name if services else 'Pilih layanan' }}</strong><small data-preview-schedule>Pilih jam tersedia untuk melanjutkan.</small></div>
+                            <div class="cd-order-price"><strong data-preview-price>{{ services[0].price|rupiah if services else '—' }}</strong><small data-preview-duration>{{ services[0].duration if services else '—' }} menit</small></div>
+                        </div>
+                        <div class="booking-policy">{{ icon('lock') }}<p>{% if demo_mode %}Booking percobaan. Tidak ada pembayaran, email, atau layanan sungguhan.{% else %}Pembayaran di tempat. Ubah atau batal minimal 1 jam sebelum jadwal. Konfirmasi dikirim ke email akunmu.{% endif %}</p></div>
+                        <button class="btn primary wide booking-submit" type="submit" disabled>Konfirmasi booking <span>{{ icon('arrow-right') }}</span></button>
+                    </div>
+                </form>
+                {% else %}<div class="cd-empty">{{ icon('lock') }}<h3>Satu langkah lagi.</h3><p>Verifikasi email terlebih dahulu untuk memilih jadwal.</p></div>{% endif %}
+            </section>
+
+            <section id="jadwal-saya" class="panel cd-booking-list">
+                <div class="cd-section-heading"><div><span class="eyebrow">YOUR APPOINTMENTS</span><h2>Jadwal saya</h2></div><span class="cd-count">{{ upcoming|length }}</span></div>
+                {% for b in upcoming %}
+                <article class="cd-appointment-row">
+                    <div class="cd-calendar-tile"><strong>{{ b.start[8:10] }}</strong><span>{{ b.start[5:7] }} / {{ b.start[:4] }}</span></div>
+                    <div class="cd-appointment-info"><h3>{{ b.service_name }}</h3><p>{{ b.barber_name }} <span>·</span> {{ b.start[11:16] }} WIB</p><small>{{ b.code }}</small></div>
+                    <div class="cd-appointment-action"><span class="badge {{ b.status }}">{{ status_labels[b.status] }}</span><a href="{{ url_for('booking_detail', token=b.token) }}">Kelola {{ icon('arrow-right') }}</a></div>
+                </article>
+                {% else %}<div class="cd-empty">{{ icon('calendar') }}<h3>Jadwal berikutnya masih kosong.</h3><p>Pilih layanan favorit dan temukan waktu yang cocok untukmu.</p><a href="#buat-booking">Buat booking pertama {{ icon('arrow-right') }}</a></div>{% endfor %}
+            </section>
+
+            <details class="panel cd-history" {% if history_rows and not upcoming %}open{% endif %}>
+                <summary><span>{{ icon('clock') }} Riwayat booking <small>{{ history_rows|length }} booking</small></span><span class="cd-details-plus" aria-hidden="true">+</span></summary>
+                <div class="cd-history-content">{% for b in history_rows %}<article class="cd-history-row"><div><strong>{{ b.service_name }}</strong><p>{{ b.start|when }} WIB · {{ b.barber_name }}</p></div><div><span class="badge {{ b.status }}">{{ status_labels[b.status] }}</span><a href="{{ url_for('booking_detail', token=b.token) }}">Lihat detail {{ icon('arrow-right') }}</a></div></article>{% else %}<p class="muted">Belum ada riwayat booking. Perjalanan gayamu dimulai di sini.</p>{% endfor %}</div>
+            </details>
+        </div>
+
+        <aside class="cd-side-column" aria-label="Informasi akun dan kunjungan">
+            <section class="cd-next-booking" aria-labelledby="cd-next-title">
+                <div class="cd-card-top"><span class="eyebrow">UP NEXT</span>{{ icon('calendar') }}</div>
+                <h2 id="cd-next-title">Booking terdekat</h2>
+                {% if next_booking %}
+                <div class="cd-next-time"><strong>{{ next_booking.start[11:16] }}</strong><span>WIB</span></div><p class="cd-next-date">{{ next_booking.start|when }}</p>
+                <div class="cd-next-service"><span>{{ icon('scissors') }}</span><div><strong>{{ next_booking.service_name }}</strong><small>Bersama {{ next_booking.barber_name }}</small></div></div>
+                <p class="cd-countdown">{{ icon('clock') }} {{ remaining }}</p><a class="btn wide" href="{{ url_for('booking_detail', token=next_booking.token) }}">Detail booking {{ icon('arrow-right') }}</a>
+                {% else %}
+                <span class="cd-next-empty-icon">{{ icon('clock') }}</span><h3>Waktu terbaik?<br>Yang kamu tentukan.</h3><p>Belum ada booking terdekat. Atur jadwal tanpa perlu menunggu antrean.</p><a class="btn wide" href="#buat-booking">Pilih jadwal {{ icon('arrow-right') }}</a>
+                {% endif %}
+                <div class="cd-ticket-edge" aria-hidden="true"></div><small class="cd-ticket-caption">{{ 'DEMO APPOINTMENT · RUANG PANGKAS' if demo_mode else 'YOUR NEXT LOOK · RUANG PANGKAS' }}</small>
+            </section>
+
+            <section class="panel cd-notifications" data-customer-notifications data-demo-mode="{{ '1' if demo_mode else '0' }}">
+                <div class="cd-section-heading"><h2>Kabar terbaru</h2><span class="cd-section-symbol">{{ icon('bell') }}</span></div>
+                <div data-customer-notifications-list>{% for n in customer_notifications['items'] %}<a class="notification-item is-unread" href="{{ url_for('booking_detail',token=n.token) }}"><strong>{{ n.title }}</strong><span>{{ n.body }}</span><small>{{ n.code }} · {{ n.created|when }} WIB</small></a>{% else %}<p class="muted">Semua sudah beres. Pembaruan dari admin akan muncul di sini.</p>{% endfor %}</div>
+                <p class="help" data-customer-notifications-status role="status">Diperbarui otomatis saat halaman aktif.</p>
+            </section>
+
+            <a class="cd-inspiration" href="{{ url_for('home') }}#model-rambut"><img src="{{ url_for('static', filename='hairstyles/short-fade.jpg') }}" alt="Referensi potongan rambut short fade" width="400" height="500" loading="lazy"><div><span class="eyebrow">FIND YOUR STYLE</span><h2>Sudah punya<br>gaya pilihan?</h2><span>Lihat inspirasi rambut {{ icon('arrow-right') }}</span></div></a>
+
+            <details id="profil-saya" class="panel cd-profile">
+                <summary><span><span class="cd-avatar">{{ cust.name[:1]|upper }}</span> Profil saya</span><span class="cd-details-plus" aria-hidden="true">+</span></summary>
+                <div class="cd-profile-content">
+                    <h3>{{ cust.name }}</h3>
+                    {% if demo_mode %}<p>Akun demo tanpa email pribadi.</p><p class="help">Identitas dibuat otomatis untuk sesi ini. Profil dan pengingat email tidak dapat diubah selama demo.</p>{% else %}
+                    <p class="cd-profile-email">{{ cust.email }}</p><p class="help">{{ 'Email terverifikasi' if cust.email_verified else 'Email belum terverifikasi' }} · {{ 'Google' if cust.google_sub else 'Email & Password' }}</p>
+                    <form method="post" action="{{ url_for('dasbor_profil') }}">{{ csrf_field() }}<label>Nama<input name="name" value="{{ cust.name }}" minlength="2" maxlength="80" required></label><label class="check"><input type="checkbox" name="email_consent" value="1" {% if cust.email_consent %}checked{% endif %}> Terima pengingat email</label><button class="btn outline wide" type="submit">Simpan profil</button></form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('keluar') }}">{{ csrf_field() }}<button class="text-btn cd-logout" type="submit">{{ icon('logout') }} Keluar dari akun</button></form>
+                </div>
+            </details>
+        </aside>
+    </div>
 </div>
-
-{% if not cust.email_verified %}
-<div class="flash error" role="alert">
-    <b>Verifikasi email dulu untuk bisa booking.</b> Kami perlu memastikan konfirmasi dan pengingat sampai ke pemilik email.
-    <form method="post" action="{{ url_for('dasbor_kirim_ulang') }}" style="margin-top:10px">{{ csrf_field() }}<button class="btn small outline" type="submit">Kirim ulang kode verifikasi</button></form>
-</div>
-{% endif %}
-
-<section class="panel" data-customer-notifications>
-    <span class="eyebrow">PEMBERITAHUAN</span>
-    <h2>Pembaruan dari admin</h2>
-    <div data-customer-notifications-list>{% for n in customer_notifications['items'] %}<a class="notification-item is-unread" href="{{ url_for('booking_detail',token=n.token) }}"><strong>{{ n.title }}</strong><span>{{ n.body }}</span><small>{{ n.code }} · {{ n.created|when }} WIB</small></a>{% else %}<p class="muted">Belum ada perubahan dari admin.</p>{% endfor %}</div>
-    <p class="help" data-customer-notifications-status role="status">Pembaruan diperiksa setiap 30 detik saat halaman aktif. Informasi tetap tersedia meskipun email belum diterima.</p>
-</section>
-<section class="panel">
-    <span class="eyebrow">RINGKASAN</span>
-    <h2>Booking terdekat</h2>
-    {% if next_booking %}
-        <p><b>{{ next_booking.service_name }}</b> bersama {{ next_booking.barber_name }}</p>
-        <p>{{ next_booking.start|when }} WIB · <span class="badge {{ next_booking.status }}">{{ status_labels[next_booking.status] }}</span></p>
-        <p class="muted">Sisa waktu: {{ remaining }}</p>
-        <a class="btn outline" href="{{ url_for('booking_detail', token=next_booking.token) }}">Lihat detail {{ icon("arrow-right") }}</a>
-    {% else %}
-        <p class="muted">Belum ada booking terdekat. Buat booking baru di bawah.</p>
-    {% endif %}
-</section>
-
-<section id="buat-booking" class="panel customer-booking">
-    <span class="eyebrow">BUAT BOOKING BARU</span>
-    <h2>Layanan, harga & jadwal</h2>
-    <p class="muted">Pilih layanan untuk melihat durasi dan harga, lalu tentukan kapster serta jam kedatangan.</p>
-    <p class="help">Butuh inspirasi? <a href="{{ url_for('home') }}#model-rambut">Lihat referensi model rambut {{ icon('arrow-right') }}</a></p>
-    {% if cust.email_verified %}
-    <form class="slot-form" method="post" action="{{ url_for('dasbor_booking') }}">
-        {{ csrf_field() }}<input type="hidden" name="start" required>
-        <div class="form-section">
-            <h3><span class="step">01</span> Pilih layanan</h3>
-            <div class="service-options">
-                {% for s in services %}
-                <label class="service-option">
-                    <input type="radio" name="service_id" value="{{ s.id }}" {% if loop.first %}checked{% endif %}>
-                    <span class="service-icon">{{ icon("droplet" if "keramas" in s.name|lower else "scissors") }}</span><strong>{{ s.name }}</strong><span class="muted">{{ s.duration }} menit</span><b>{{ s.price|rupiah }}</b>
-                </label>
-                {% else %}<p>Belum ada layanan aktif.</p>{% endfor %}
-            </div>
-        </div>
-        <div class="form-section">
-            <h3><span class="step">02</span> Tentukan waktu</h3>
-            <div class="form-grid">
-                <label>Kapster<select name="barber_id" required>{% for k in barbers %}<option value="{{ k.id }}">{{ k.name }}</option>{% endfor %}</select></label>
-                <label>Tanggal<input type="date" name="date" value="{{ today }}" min="{{ today }}" required></label>
-            </div>
-            <div class="slot-heading"><span>Jam mulai tersedia <small>WIB</small></span><span class="live-dot">Sesuai kalender</span></div>
-            <div class="slot-list" aria-live="polite"><p class="muted">Pilih layanan dan tanggal untuk melihat jadwal.</p></div>
-            <p class="help">{% if demo_mode %}Booking memakai identitas Pengunjung Demo. Tidak perlu memasukkan data pribadi.{% else %}Nama ({{ cust.name }}) dan email ({{ cust.email }}) diambil dari akun Anda.{% endif %}</p>
-        </div>
-        <div class="form-section">
-            <h3><span class="step">03</span> Konfirmasi</h3>
-            <div class="booking-policy"><b>{{ 'Booking percobaan' if demo_mode else 'Kebijakan booking' }}</b>{% if demo_mode %}<p>Ini simulasi pemesanan, bukan jadwal layanan sungguhan. Tidak ada pembayaran, email, atau push yang dikirim.</p>{% else %}<p>Konfirmasi, perubahan jadwal, dan pembatalan booking dikirim ke email akun Anda.</p><p>Ubah atau batal paling lambat 1 jam sebelum jadwal. Pembayaran dilakukan di tempat.</p>{% endif %}</div>
-            <button class="btn primary wide booking-submit" type="submit" disabled>Konfirmasi booking <span>{{ icon("check") }}</span></button>
-        </div>
-    </form>
-    {% else %}
-        <p class="muted">Verifikasi email terlebih dahulu untuk membuat booking baru.</p>
-    {% endif %}
-</section>
-
-<section class="panel">
-    <span class="eyebrow">BOOKING MENDATANG</span>
-    <h2>Jadwal aktif</h2>
-    {% if upcoming %}
-    <div class="table-scroll"><table><thead><tr><th>Jadwal</th><th>Layanan / kapster</th><th>Status</th><th></th></tr></thead><tbody>
-        {% for b in upcoming %}
-        <tr>
-            <td><b>{{ b.start|when }}</b><small>{{ b.code }}</small></td>
-            <td>{{ b.service_name }}<small>{{ b.barber_name }}</small></td>
-            <td><span class="badge {{ b.status }}">{{ status_labels[b.status] }}</span></td>
-            <td><a class="table-link" href="{{ url_for('booking_detail', token=b.token) }}">Kelola {{ icon("arrow-right") }}</a></td>
-        </tr>
-        {% endfor %}
-    </tbody></table></div>
-    {% else %}<p class="muted">Tidak ada booking terjadwal mendatang.</p>{% endif %}
-</section>
-
-<section class="panel">
-    <span class="eyebrow">RIWAYAT</span>
-    <h2>Booking sebelumnya</h2>
-    {% if history_rows %}
-    <div class="table-scroll"><table><thead><tr><th>Jadwal</th><th>Layanan / kapster</th><th>Status</th><th></th></tr></thead><tbody>
-        {% for b in history_rows %}
-        <tr>
-            <td><b>{{ b.start|when }}</b><small>{{ b.code }}</small></td>
-            <td>{{ b.service_name }}<small>{{ b.barber_name }}</small></td>
-            <td><span class="badge {{ b.status }}">{{ status_labels[b.status] }}</span></td>
-            <td><a class="table-link" href="{{ url_for('booking_detail', token=b.token) }}">Detail {{ icon("arrow-right") }}</a></td>
-        </tr>
-        {% endfor %}
-    </tbody></table></div>
-    {% else %}<p class="muted">Belum ada riwayat booking.</p>{% endif %}
-</section>
-
-<section class="panel">
-    <span class="eyebrow">PROFIL</span>
-    <h2>Pengaturan akun</h2>
-    {% if demo_mode %}<p><b>Metode masuk:</b> Akun demo tanpa email pribadi.</p>{% else %}
-    <p><b>Email:</b> {{ cust.email }} <small class="muted">(tidak dapat diubah)</small></p>
-    <p><b>Metode masuk:</b>
-        {% if cust.google_sub %}Google{% if cust.password_hash %} &amp; Password{% endif %}{% elif cust.password_hash %}Email &amp; Password{% else %}-{% endif %}
-        · Status email: {{ 'Terverifikasi' if cust.email_verified else 'Belum terverifikasi' }}
-    </p>
-    {% endif %}
-    {% if demo_mode %}
-    <p class="help">Identitas demo dibuat otomatis. Profil dan pengingat email tidak dapat diubah selama demo.</p>
-    {% else %}
-    <form method="post" action="{{ url_for('dasbor_profil') }}">
-        {{ csrf_field() }}
-        <div class="form-grid">
-            <label>Nama<input name="name" value="{{ cust.name }}" minlength="2" maxlength="80" required></label>
-            <label class="check" style="margin-top:28px"><input type="checkbox" name="email_consent" value="1" {% if cust.email_consent %}checked{% endif %}> Terima pengingat sebelum jadwal lewat email</label>
-        </div>
-        <p class="help">Konfirmasi booking, perubahan jadwal, dan pembatalan online tetap dikirim sebagai pemberitahuan operasional. Pilihan di atas mengatur pengingat untuk booking baru.</p>
-        <button class="btn primary">Simpan profil</button>
-    </form>
-    {% endif %}
-    <hr>
-    <form method="post" action="{{ url_for('keluar') }}">{{ csrf_field() }}<button class="btn danger" type="submit">Keluar dari akun</button></form>
-</section>
 {% endblock %}
