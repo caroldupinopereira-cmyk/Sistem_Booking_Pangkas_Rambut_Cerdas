@@ -1,4 +1,13 @@
 'use strict';
+
+document.querySelectorAll('[data-flash-message]').forEach(message => {
+    const duration = message.classList.contains('error') ? 8000 : 5000;
+    window.setTimeout(() => {
+        message.classList.add('is-dismissing');
+        window.setTimeout(() => message.remove(), 250);
+    }, duration);
+});
+
 document.querySelectorAll('.slot-form').forEach(form => {
     const list = form.querySelector('.slot-list'),
         start = form.querySelector('[name=start]'),

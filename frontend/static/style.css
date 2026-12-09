@@ -1936,6 +1936,10 @@ body{font-family:"Segoe UI",Arial,sans-serif;font-size:17px}h1,h2,h3,.brand{font
 @media(prefers-reduced-motion:reduce){.customer-auth-form .auth-input-wrap input{transition:none}}
 
 /* Public demo notice remains readable above the application content. */
+[data-flash-message]{transition:opacity .22s ease,transform .22s ease}
+[data-flash-message].is-dismissing{opacity:0;transform:translateY(-6px);pointer-events:none}
+@media(prefers-reduced-motion:reduce){[data-flash-message]{transition:none}[data-flash-message].is-dismissing{transform:none}}
+
 .demo-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;padding:12px 24px;background:#fff3cd;color:#49360a;text-align:center;font-size:14px;line-height:1.5;border-bottom:1px solid #e6ce86}
 .demo-banner strong{font-size:12px;letter-spacing:.1em}
 .demo-banner a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}

@@ -66,7 +66,7 @@
               class="{% if request.endpoint in ('home', 'hero') %}hero-page-main {% endif %}{% if request.path.startswith('/admin') %}admin-main{% else %}site-main{% endif %}">
             {% with flashes=get_flashed_messages(with_categories=true) %}
                 {% for category,message in flashes %}
-                    <div role="alert" class="flash {{ category }}">{{ message }}</div>
+                    <div role="{{ 'alert' if category == 'error' else 'status' }}" class="flash {{ category }}" data-flash-message>{{ message }}</div>
                 {% endfor %}
             {% endwith %}
             {% block content %}{% endblock %}
