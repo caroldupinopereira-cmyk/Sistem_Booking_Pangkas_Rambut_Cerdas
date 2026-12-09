@@ -23,17 +23,17 @@
         <p>Temukan inspirasimu di sini. Lihat harga, pilih kapster, dan atur jadwal lewat akun pelanggan.</p>
     </div>
     <div class="booking-guide-steps">
-        <article data-reveal><span class="guide-step">01</span><span class="guide-icon">{{ booking_icon('account') }}</span><h3>Masuk ke akunmu</h3><p>Daftar atau masuk dengan email maupun Google. Verifikasi email untuk mulai booking.</p></article>
+        <article data-reveal><span class="guide-step">01</span><span class="guide-icon">{{ booking_icon('account') }}</span><h3>{{ 'Coba akun demo' if demo_mode else 'Masuk ke akunmu' }}</h3><p>{{ 'Masuk sekali klik tanpa email atau password. Akun percobaan dibuat khusus untuk sesi kamu.' if demo_mode else 'Daftar atau masuk dengan email maupun Google. Verifikasi email untuk mulai booking.' }}</p></article>
         <article data-reveal><span class="guide-step">02</span><span class="guide-icon">{{ booking_icon('grooming') }}</span><h3>Pilih layanan & kapster</h3><p>Lihat harga dan durasi layanan di dasbor. Tentukan perawatan dan kapster pilihanmu.</p></article>
-        <article data-reveal><span class="guide-step">03</span><span class="guide-icon">{{ booking_icon('schedule') }}</span><h3>Atur jadwal, lalu datang</h3><p>Pilih slot yang tersedia dan konfirmasi booking. Detail jadwal tersimpan di akunmu.</p></article>
+        <article data-reveal><span class="guide-step">03</span><span class="guide-icon">{{ booking_icon('schedule') }}</span><h3>{{ 'Coba buat booking' if demo_mode else 'Atur jadwal, lalu datang' }}</h3><p>{{ 'Pilih slot dan coba ubah atau batalkan booking. Jadwal ini hanya untuk simulasi.' if demo_mode else 'Pilih slot yang tersedia dan konfirmasi booking. Detail jadwal tersimpan di akunmu.' }}</p></article>
     </div>
     <div class="booking-guide-action" data-reveal>
         {% if is_customer %}
         <a class="btn primary" href="{{ url_for('dasbor') }}#buat-booking">Lanjutkan booking {{ icon('arrow-right') }}</a>
         {% else %}
-        <a class="btn primary" href="{{ url_for('masuk') }}">Masuk atau daftar untuk booking {{ icon('arrow-right') }}</a>
+        <a class="btn primary" href="{{ url_for('masuk') }}">{{ 'Coba booking demo' if demo_mode else 'Masuk atau daftar untuk booking' }} {{ icon('arrow-right') }}</a>
         {% endif %}
-        <p>Pilih jadwal sebelum datang. Pembayaran dilakukan di tempat.</p>
+        <p>{{ 'Simulasi tanpa pembayaran dan tanpa pengiriman email.' if demo_mode else 'Pilih jadwal sebelum datang. Pembayaran dilakukan di tempat.' }}</p>
     </div>
     {% if shop.address and shop.address != 'Alamat belum diatur' %}
     <div class="booking-guide-location" data-reveal><span class="eyebrow">TEMUKAN KAMI</span><p>{{ shop.address }}</p>{% if shop.admin_email %}<a href="mailto:{{ shop.admin_email }}">Hubungi kami {{ icon('mail') }}</a>{% endif %}</div>

@@ -95,6 +95,95 @@ class BookingTests(unittest.TestCase):
             s["admin"] = admin["email"]
             s["admin_credential"] = hashlib.sha256(admin["password"].encode()).hexdigest()
 
+    def test_demo_login_is_opt_in_and_csrf_protected(self):
+        self.assertEqual(self.post('/demo/masuk', {}).status_code, 404)
+        self.app.config['DEMO_MODE'] = True
+        self.assertEqual(self.client.post('/demo/masuk').status_code, 400)
+        self.login()
+        self.assertIn('/admin', self.post('/demo/masuk', {}).location)
+        with self.client.session_transaction() as s:
+            self.assertNotIn('customer', s)
+
+    def test_demo_visitors_are_isolated_and_cannot_edit_profiles(self):
+        self.app.config['DEMO_MODE'] = True
+        self.assertIn('Coba akun demo', self.client.get('/masuk').get_data(as_text=True))
+        self.assertIn('/dasbor', self.post('/demo/masuk', {}).location)
+        with self.client.session_transaction() as s:
+            first_id, identity = s['customer'], s['demo_identity']
+        self.post('/demo/masuk', {})
+        other = self.app.test_client()
+        other.get('/masuk')
+        with other.session_transaction() as s:
+            csrf_token = s['csrf']
+        other.post('/demo/masuk', data={'csrf': csrf_token})
+        with other.session_transaction() as s:
+            self.assertNotEqual(first_id, s['customer'])
+        self.post('/dasbor/profil', {'name': 'Changed', 'email_consent': '1'})
+        with connect(self.path) as db:
+            first = db.execute('SELECT * FROM customers WHERE id=?', (first_id,)).fetchone()
+            self.assertEqual(first['name'], 'Pengunjung Demo')
+            self.assertIsNone(first['password_hash'])
+            self.assertEqual(first['email'], identity)
+            self.assertEqual(first['email_consent'], 0)
+            self.assertEqual(db.execute('SELECT count(*) FROM customers').fetchone()[0], 2)
+        self.assertEqual(self.client.get('/dasbor').status_code, 200)
+        self.assertNotIn(identity, self.client.get('/dasbor').get_data(as_text=True))
+        # A stale customer ID alone must not grant access to a recycled demo account.
+        with other.session_transaction() as s:
+            s['customer'] = first_id
+        self.assertIn('/masuk', other.get('/dasbor').location)
+
+    def test_demo_booking_never_queues_external_delivery(self):
+        from backend.notifications import process_admin_notifications
+        self.app.config.update(DEMO_MODE=True, MAIL_MODE='smtp')
+        self.post('/demo/masuk', {})
+        response = self.post('/dasbor/booking', {'service_id': '1', 'barber_id': '1', 'start': '2026-10-10T10:00:00'})
+        self.assertIn('/booking/', response.location)
+        token = response.location.rsplit('/', 1)[-1]
+        other = self.app.test_client()
+        other.get('/masuk')
+        with other.session_transaction() as s:
+            csrf_token = s['csrf']
+        other.post('/demo/masuk', data={'csrf': csrf_token})
+        self.assertNotIn(self.row(token)['code'], other.get('/dasbor').get_data(as_text=True))
+        self.post('/booking/' + token + '/change', {'action': 'cancel'})
+        with connect(self.path) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM messages').fetchone()[0], 0)
+            self.assertEqual(db.execute('SELECT count(*) FROM push_deliveries').fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT count(*) FROM admin_notifications WHERE email_status!='simulated'").fetchone()[0], 0)
+        with patch('backend.messaging._send_smtp', side_effect=AssertionError('No SMTP')), patch('backend.notifications._send_push', side_effect=AssertionError('No push')):
+            self.assertEqual(process_messages(self.path, self.app.config), 0)
+            self.assertEqual(process_admin_notifications(self.path, self.app.config), 0)
+        self.assertEqual(self.row(token)['status'], 'cancelled')
+
+    def test_demo_disables_personal_auth_and_can_be_turned_off(self):
+        self.app.config['DEMO_MODE'] = True
+        for path in ['/daftar', '/verifikasi', '/auth/google', '/auth/google/callback']:
+            self.assertIn('/masuk', self.client.get(path).location)
+        self.assertIn('/masuk', self.post('/masuk', {'email': 'a@example.com', 'password': 'password'}).location)
+        with connect(self.path) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM verification_codes').fetchone()[0], 0)
+        self.post('/demo/masuk', {})
+        self.app.config['DEMO_MODE'] = False
+        self.assertIn('/masuk', self.client.get('/dasbor').location)
+        self.assertIn('customer-login-email', self.client.get('/masuk').get_data(as_text=True))
+
+    def test_demo_booking_limit_and_persisted_switch(self):
+        with connect(self.path) as db:
+            db.execute("INSERT INTO settings(key,value) VALUES ('demo_mode','1')")
+        demo_app = create_app({'TESTING': True, 'DATABASE': str(self.path), 'SECRET_KEY': 'test-secret'})
+        self.assertTrue(demo_app.config['DEMO_MODE'])
+        self.app.config['DEMO_MODE'] = True
+        self.post('/demo/masuk', {})
+        with self.client.session_transaction() as s:
+            customer_id = s['customer']
+        for day in range(10, 20):
+            create_booking(self.path, {'service_id': 1, 'barber_id': 1, 'start': f'2026-10-{day}T10:00:00'}, customer_id=customer_id)
+        with self.assertRaisesRegex(BookingError, 'Batas 10 booking'):
+            create_booking(self.path, {'service_id': 1, 'barber_id': 1, 'start': '2026-10-20T10:00:00'}, customer_id=customer_id)
+        disabled = create_app({'TESTING': True, 'DATABASE': str(self.path), 'SECRET_KEY': 'test-secret', 'DEMO_MODE': False})
+        self.assertFalse(disabled.config['DEMO_MODE'])
+
     def test_duplicate_and_overlapping_slots(self):
         self.make()
         for date in ["2026-10-10T10:00:00", "2026-10-10T10:15:00"]:

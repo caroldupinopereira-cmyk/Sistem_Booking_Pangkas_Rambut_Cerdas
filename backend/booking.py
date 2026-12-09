@@ -144,7 +144,7 @@ def queue(db, bid, kind, at=None):
         (bid,),
     )
     operational = b["source"] == "online" and kind in {"confirmation", "reschedule", "cancellation"}
-    if not b["email"] or (not operational and not b["email_consent"]):
+    if not b["email"] or b["email"].endswith("@demo.invalid") or (not operational and not b["email_consent"]):
         return
     db.execute(
         "INSERT OR IGNORE INTO messages(booking_id,version,kind,due) VALUES (?,?,?,?)",
@@ -178,6 +178,10 @@ def create_booking(path, data, source="online", actor="pelanggan", customer_id=N
             ).fetchone()
             if not customer:
                 raise BookingError("Akun pelanggan tidak ditemukan.")
+            if customer["email"].endswith("@demo.invalid") and db.execute(
+                "SELECT count(*) FROM bookings WHERE customer_id=?", (customer_id,)
+            ).fetchone()[0] >= 10:
+                raise BookingError("Batas 10 booking untuk akun demo ini telah tercapai.")
         if source == "online" and customer is not None:
             if not customer["email_verified"]:
                 raise BookingError("Verifikasi email dulu untuk bisa booking.")

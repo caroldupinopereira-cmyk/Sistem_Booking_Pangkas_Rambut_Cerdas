@@ -63,11 +63,11 @@
             </div>
             <div class="slot-heading"><span>Jam mulai tersedia <small>WIB</small></span><span class="live-dot">Sesuai kalender</span></div>
             <div class="slot-list" aria-live="polite"><p class="muted">Pilih layanan dan tanggal untuk melihat jadwal.</p></div>
-            <p class="help">Nama ({{ cust.name }}) dan email ({{ cust.email }}) diambil dari akun Anda.</p>
+            <p class="help">{% if demo_mode %}Booking memakai identitas Pengunjung Demo. Tidak perlu memasukkan data pribadi.{% else %}Nama ({{ cust.name }}) dan email ({{ cust.email }}) diambil dari akun Anda.{% endif %}</p>
         </div>
         <div class="form-section">
             <h3><span class="step">03</span> Konfirmasi</h3>
-            <div class="booking-policy"><b>Kebijakan booking</b><p>Konfirmasi, perubahan jadwal, dan pembatalan booking dikirim ke email akun Anda.</p><p>Ubah atau batal paling lambat 1 jam sebelum jadwal. Pembayaran dilakukan di tempat.</p></div>
+            <div class="booking-policy"><b>{{ 'Booking percobaan' if demo_mode else 'Kebijakan booking' }}</b>{% if demo_mode %}<p>Ini simulasi pemesanan, bukan jadwal layanan sungguhan. Tidak ada pembayaran, email, atau push yang dikirim.</p>{% else %}<p>Konfirmasi, perubahan jadwal, dan pembatalan booking dikirim ke email akun Anda.</p><p>Ubah atau batal paling lambat 1 jam sebelum jadwal. Pembayaran dilakukan di tempat.</p>{% endif %}</div>
             <button class="btn primary wide booking-submit" type="submit" disabled>Konfirmasi booking <span>{{ icon("check") }}</span></button>
         </div>
     </form>
@@ -113,11 +113,16 @@
 <section class="panel">
     <span class="eyebrow">PROFIL</span>
     <h2>Pengaturan akun</h2>
+    {% if demo_mode %}<p><b>Metode masuk:</b> Akun demo tanpa email pribadi.</p>{% else %}
     <p><b>Email:</b> {{ cust.email }} <small class="muted">(tidak dapat diubah)</small></p>
     <p><b>Metode masuk:</b>
         {% if cust.google_sub %}Google{% if cust.password_hash %} &amp; Password{% endif %}{% elif cust.password_hash %}Email &amp; Password{% else %}-{% endif %}
         · Status email: {{ 'Terverifikasi' if cust.email_verified else 'Belum terverifikasi' }}
     </p>
+    {% endif %}
+    {% if demo_mode %}
+    <p class="help">Identitas demo dibuat otomatis. Profil dan pengingat email tidak dapat diubah selama demo.</p>
+    {% else %}
     <form method="post" action="{{ url_for('dasbor_profil') }}">
         {{ csrf_field() }}
         <div class="form-grid">
@@ -127,6 +132,7 @@
         <p class="help">Konfirmasi booking, perubahan jadwal, dan pembatalan online tetap dikirim sebagai pemberitahuan operasional. Pilihan di atas mengatur pengingat untuk booking baru.</p>
         <button class="btn primary">Simpan profil</button>
     </form>
+    {% endif %}
     <hr>
     <form method="post" action="{{ url_for('keluar') }}">{{ csrf_field() }}<button class="btn danger" type="submit">Keluar dari akun</button></form>
 </section>

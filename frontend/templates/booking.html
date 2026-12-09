@@ -4,7 +4,7 @@
     <section class="detail-heading">
         <span class="eyebrow">JADWAL KUNJUNGANMU</span>
         <h1>
-            {{ 'Sampai bertemu,' if b.status=='scheduled' else 'Detail booking,' }}
+            {{ 'Booking percobaan,' if demo_mode else ('Sampai bertemu,' if b.status=='scheduled' else 'Detail booking,') }}
             <br>
             <em>{{ b.name }}.</em>
         </h1>
@@ -61,8 +61,8 @@
                     </div>
                 {% endif %}
             </dl>
-            <p class="help">Bayar di tempat. Jika ada promo, harga akhir dikonfirmasi admin.</p>
-            <div class="notice">{{ 'Email sedang dalam mode simulasi; pesan tidak dikirim ke alamat pelanggan.' if mail_mode=='demo' else 'Status booking tetap valid meskipun pengiriman email mengalami kendala.' }}</div>
+            <p class="help">{{ 'Harga hanya untuk simulasi. Tidak ada pembayaran atau layanan sungguhan.' if demo_mode else 'Bayar di tempat. Jika ada promo, harga akhir dikonfirmasi admin.' }}</p>
+            <div class="notice">{{ 'Versi demo: email dan push tidak dikirim.' if demo_mode else ('Email sedang dalam mode simulasi; pesan tidak dikirim ke alamat pelanggan.' if mail_mode=='demo' else 'Status booking tetap valid meskipun pengiriman email mengalami kendala.') }}</div>
         </section>
         <section class="panel">
             <span class="eyebrow">KELOLA BOOKING</span>

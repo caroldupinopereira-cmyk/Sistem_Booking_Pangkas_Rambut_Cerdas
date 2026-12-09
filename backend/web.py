@@ -82,6 +82,7 @@ def create_app(test_config=None):
         SECRET_KEY=configured_secret,
         DATABASE=str(instance / "barbershop.sqlite3"),
         MAIL_MODE="demo",
+        DEMO_MODE=False,
         SMTP_HOST="smtp.gmail.com",
         SMTP_PORT="587",
         SMTP_USER="",
@@ -105,6 +106,7 @@ def create_app(test_config=None):
         "TURSO_DATABASE_URL",
         "TURSO_AUTH_TOKEN",
         "MAIL_MODE",
+        "DEMO_MODE",
         "PUSH_MODE",
         "SMTP_HOST",
         "SMTP_PORT",
@@ -150,6 +152,13 @@ def create_app(test_config=None):
                 ("tracking_started", stamp(now())),
             )
 
+    # Persisted switch also works when production variables are managed in Vercel.
+    if not (test_config and "DEMO_MODE" in test_config) and "DEMO_MODE" not in os.environ and "DEMO_MODE" not in env:
+        with connect(app.config["DATABASE"]) as c:
+            flag = c.execute("SELECT value FROM settings WHERE key='demo_mode'").fetchone()
+            app.config["DEMO_MODE"] = flag[0] if flag else False
+    app.config["DEMO_MODE"] = str(app.config["DEMO_MODE"]).strip().lower() in {"1", "true", "yes", "on"}
+
     def db():
         return connect(app.config["DATABASE"])
 
@@ -177,7 +186,7 @@ def create_app(test_config=None):
         return session["csrf"]
 
     def google_enabled():
-        return bool(
+        return not app.config["DEMO_MODE"] and bool(
             str(app.config.get("GOOGLE_CLIENT_ID", "")).strip()
             and str(app.config.get("GOOGLE_CLIENT_SECRET", "")).strip()
         )
@@ -236,6 +245,13 @@ def create_app(test_config=None):
 
     @app.before_request
     def protect():
+        if session.get("customer"):
+            with db() as c:
+                cust = get_customer(c, session["customer"])
+            is_demo = bool(cust and cust["email"].endswith("@demo.invalid"))
+            if (app.config["DEMO_MODE"] and (not is_demo or session.get("demo_identity") != cust["email"])) or (not app.config["DEMO_MODE"] and is_demo):
+                session.pop("customer", None)
+                session.pop("demo_identity", None)
         if session.get("admin"):
             with db() as c:
                 account = c.execute("SELECT password FROM admins WHERE email=?", (session["admin"],)).fetchone()
@@ -247,6 +263,10 @@ def create_app(test_config=None):
             str(request.form.get("csrf", "")), str(session.get("csrf", "missing"))
         ):
             abort(400, description="Form kedaluwarsa. Muat ulang halaman dan coba lagi.")
+        if app.config["DEMO_MODE"]:
+            if request.endpoint in {"daftar", "verifikasi", "auth_google", "auth_google_callback", "dasbor_profil", "dasbor_kirim_ulang"} or (request.endpoint == "masuk" and request.method == "POST"):
+                flash("Versi demo: gunakan tombol Coba akun demo tanpa email pribadi.", "success")
+                return redirect(url_for("masuk"))
 
     @app.after_request
     def dispatch_serverless_email(response):
@@ -308,6 +328,7 @@ def create_app(test_config=None):
             customer=cust,
             has_admin=has_admin,
             google_enabled=google_enabled(),
+            demo_mode=app.config["DEMO_MODE"],
             mail_mode=str(app.config.get("MAIL_MODE", "demo")).strip().lower(),
             database_online=isinstance(app.config["DATABASE"], TursoDatabase),
             today=now().date().isoformat(),
@@ -409,6 +430,28 @@ def create_app(test_config=None):
         return redirect(url_for("booking_detail", token=token))
 
     # --- Akun pelanggan ---
+    @app.route("/demo/masuk", methods=["POST"])
+    def demo_login():
+        if not app.config["DEMO_MODE"]:
+            abort(404)
+        if session.get("admin"):
+            flash("Keluar dari akun admin sebelum mencoba akun demo.", "error")
+            return redirect(url_for("dashboard"))
+        if session.get("customer"):
+            return redirect(url_for("dasbor"))
+        # Unique synthetic identity for each visitor; never share a public account.
+        email = secrets.token_hex(16) + "@demo.invalid"
+        with db() as c:
+            cursor = c.execute(
+                "INSERT INTO customers(email,name,password_hash,google_sub,email_verified,email_consent,created) VALUES (?,?,NULL,NULL,1,0,?)",
+                (email, "Pengunjung Demo", stamp(now())),
+            )
+            customer_id = cursor.lastrowid
+        login_customer(customer_id)
+        session["demo_identity"] = email
+        flash("Akun demo siap. Booking hanya untuk percobaan dan tidak mengirim email.", "success")
+        return redirect(url_for("dasbor"))
+
     @app.route("/masuk", methods=["GET", "POST"])
     def masuk():
         if session.get("customer"):

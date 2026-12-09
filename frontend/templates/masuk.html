@@ -4,6 +4,17 @@
 <section class="auth-wrap customer-auth" aria-labelledby="customer-auth-title">
     {% with auth_register=false %}{% include "_customer_auth_art.html" %}{% endwith %}
     <div class="auth-form customer-auth-form">
+        {% if demo_mode %}
+        <span class="eyebrow">COBA RUANG PANGKAS</span>
+        <h2 id="customer-auth-title">Coba booking tanpa akun pribadi.</h2>
+        <p class="auth-form-intro">Jelajahi layanan, pilih kapster, dan atur jadwal menggunakan akun demo. Tidak perlu email atau password.</p>
+        <form method="post" action="{{ url_for('demo_login') }}">
+            {{ csrf_field() }}
+            <button class="btn primary wide auth-submit" type="submit">Coba akun demo {{ icon('arrow-right') }}</button>
+        </form>
+        <p class="auth-help-note">{{ icon('lock') }} <span>Setiap sesi mendapat akun percobaan sendiri. Booking bukan pesanan sungguhan. Email dan notifikasi perangkat tidak dikirim.</span></p>
+        <p class="auth-account-switch">Maksimal 10 booking per akun demo. Data percobaan dapat dibersihkan oleh pengelola.</p>
+        {% else %}
         <nav class="customer-auth-tabs" aria-label="Akun pelanggan"><a href="{{ url_for('masuk') }}" aria-current="page">Masuk</a><a href="{{ url_for('daftar') }}">Daftar akun</a></nav>
         <span class="eyebrow">AKUN PELANGGAN</span>
         <h2 id="customer-auth-title">Siap tampil rapi lagi?</h2>
@@ -22,6 +33,7 @@
         </form>
         <p class="auth-help-note">{{ icon('lock') }} <span>Lupa password? {% if google_enabled %}Gunakan <b>Masuk dengan Google</b> jika akun Anda tertaut, atau hubungi admin.{% else %}Hubungi admin untuk bantuan akses akun.{% endif %}</span></p>
         <p class="auth-account-switch">Baru di {{ shop.shop_name }}? <a href="{{ url_for('daftar') }}">Buat akun sekarang {{ icon('arrow-right') }}</a></p>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

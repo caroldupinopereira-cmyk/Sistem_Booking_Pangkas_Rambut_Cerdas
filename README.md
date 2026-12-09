@@ -121,6 +121,20 @@ Tanpa konfigurasi Turso, aplikasi menyimpan data di SQLite lokal pada `instance/
 
 ## Konfigurasi
 
+### Mode demo website
+
+Aktifkan `DEMO_MODE=1` di Environment Variables Vercel, lalu redeploy. Alternatifnya, pengelola database dapat menyimpan `settings.demo_mode=1`; nilai `DEMO_MODE` dari environment atau `.env` memiliki prioritas. Mode dibaca saat aplikasi mulai, sehingga perubahan memerlukan restart/redeploy.
+
+- Pengunjung memilih **Coba akun demo** tanpa memasukkan email atau password. Setiap sesi mendapat identitas sintetis sendiri, bukan akun publik bersama.
+- Booking tersimpan di database yang sedang dikonfigurasi dan menggunakan kalender bersama; maksimal 10 booking per akun demo. Keluar akan mengakhiri akses ke akun demo tersebut. Data tidak dihapus otomatis.
+- Banner menandai booking sebagai percobaan. Profil demo tidak dapat diubah dan login Google/pendaftaran pribadi dinonaktifkan selama demo.
+- Email dan Web Push tidak dikirim selama mode demo. Booking akun demo juga tidak membuat antrean pengiriman eksternal yang akan terkirim saat demo dimatikan.
+- Akun dan akses admin tetap memakai login admin yang ada. Jangan membagikan password admin sebagai kredensial demo.
+
+Untuk mengembalikan login pribadi, set `DEMO_MODE=0` lalu redeploy. Akun demo tidak dapat masuk pada mode biasa. Gunakan database produksi terpisah saat mulai menerima booking sungguhan.
+
+`DEMO_MODE` berbeda dari `MAIL_MODE=demo`: `MAIL_MODE` hanya menyimulasikan email, tanpa mengubah cara login atau mematikan push.
+
 Gunakan [.env.example](.env.example) sebagai acuan. Simpan konfigurasi lokal di `.env`; untuk Vercel, gunakan **Environment Variables** pada lingkungan yang sesuai dan lakukan **Redeploy** setelah mengubah nilainya.
 
 | Kebutuhan | Variabel | Keterangan |

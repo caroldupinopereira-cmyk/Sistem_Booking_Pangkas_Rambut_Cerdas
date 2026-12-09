@@ -110,6 +110,8 @@ def _send_smtp(config, to_addr, subject, body):
 
 def send_verification_code(path, config, email, code):
     """Kirim kode verifikasi 6 digit secara sinkron. Jangan log token/secret."""
+    if str(config.get("DEMO_MODE", False)).strip().lower() in {"1", "true", "yes", "on"}:
+        raise RuntimeError("verification_disabled_in_demo")
     subject = "Kode verifikasi akun - Ruang Pangkas"
     body = (
         "Halo,\n\n"
@@ -145,6 +147,8 @@ def process_messages(path, config, limit=10, include_reminders=True, message_id=
     A process interrupted after claiming leaves 'dispatching' for manual review.
     Such messages are never automatically retried because SMTP has no idempotency key.
     """
+    if str(config.get("DEMO_MODE", False)).strip().lower() in {"1", "true", "yes", "on"}:
+        return 0
     with connect(path) as db:
         rows = db.execute(
             "SELECT id FROM messages WHERE status='pending' AND due<=? "

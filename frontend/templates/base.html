@@ -26,7 +26,7 @@
                 {% elif is_customer %}
                     <a href="{{ url_for('dasbor') }}">Dasbor saya</a>
                 {% else %}
-                    <a href="{{ url_for('masuk') }}">Masuk / Daftar</a>
+                    <a href="{{ url_for('masuk') }}">{{ 'Coba demo' if demo_mode else 'Masuk / Daftar' }}</a>
                 {% endif %}
                 {% if is_admin %}
                     <a class="admin-bell" href="{{ url_for('dashboard') }}#notifikasi" data-admin-notifications data-csrf="{{ csrf() }}" aria-label="Notifikasi admin">{{ icon("bell") }}<span class="notification-count" data-notification-count hidden>0</span></a>
@@ -43,6 +43,9 @@
                 {% endif %}
             </nav>
         </header>
+        {% if demo_mode %}
+        <div class="demo-banner" role="note"><strong>VERSI DEMO</strong><span>Booking hanya untuk percobaan. Tidak ada email atau push yang dikirim.</span>{% if not is_customer and not is_admin %}<a href="{{ url_for('masuk') }}">Coba akun demo →</a>{% endif %}</div>
+        {% endif %}
         {% if request.path.startswith("/admin") %}
             <div class="admin-layout">
                 <aside class="sidebar">

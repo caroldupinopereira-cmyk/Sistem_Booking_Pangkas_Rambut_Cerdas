@@ -1934,3 +1934,9 @@ body{font-family:"Segoe UI",Arial,sans-serif;font-size:17px}h1,h2,h3,.brand{font
 @media(max-width:760px){.auth-wrap.customer-auth{grid-template-columns:1fr;margin:26px auto 40px;border-radius:20px;min-height:0}.customer-auth .customer-auth-art{min-height:310px;padding:26px;gap:26px}.customer-auth .customer-auth-story h1{font-size:34px;margin:16px 0}.customer-auth .customer-auth-story h1 br{display:block}.customer-auth .customer-auth-story>p{max-width:420px;font-size:14px;margin:0}.customer-auth-benefits{display:none}.customer-auth-home{font-size:11px}.customer-auth .customer-auth-form{padding:30px 24px}.customer-auth-tabs{margin-bottom:26px}.customer-auth .customer-auth-form h2{font-size:29px}}
 @media(max-width:380px){.customer-auth .customer-auth-form{padding:26px 18px}.customer-auth .customer-auth-art{padding:24px}.customer-auth .customer-auth-story h1{font-size:30px}.auth-password-toggle{font-size:10px;gap:3px}.customer-auth-form .auth-input-wrap:has([data-password-toggle]) input{padding-right:103px}}
 @media(prefers-reduced-motion:reduce){.customer-auth-form .auth-input-wrap input{transition:none}}
+
+/* Public demo notice remains readable above the application content. */
+.demo-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;padding:12px 24px;background:#fff3cd;color:#49360a;text-align:center;font-size:14px;line-height:1.5;border-bottom:1px solid #e6ce86}
+.demo-banner strong{font-size:12px;letter-spacing:.1em}
+.demo-banner a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.demo-banner{padding:10px 16px;gap:4px 10px;font-size:12px}}

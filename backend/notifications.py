@@ -15,6 +15,9 @@ def record_event(db, history_id, booking_id, action, actor, created):
     if not b or b["source"] != "online":
         return
     body = f"{b['name']} · {b['service_name']} · {b['barber_name']} · {b['start'].replace('T', ' ')} WIB · {b['code']}"
+    if b["email"].endswith("@demo.invalid"):
+        db.execute("INSERT INTO admin_notifications(history_id,booking_id,title,body,created,email_status) VALUES (?,?,?,?,?,'simulated')", (history_id, booking_id, TITLES[action], body, created))
+        return
     cursor = db.execute("INSERT INTO admin_notifications(history_id,booking_id,title,body,created) VALUES (?,?,?,?,?)", (history_id, booking_id, TITLES[action], body, created))
     db.execute("INSERT INTO push_deliveries(notification_id,subscription_id) SELECT ?,id FROM push_subscriptions WHERE active=1", (cursor.lastrowid,))
 
@@ -85,6 +88,8 @@ def _send_push(subscription, private_key, admin_email, title, notification_id):
 
 
 def process_admin_notifications(path, config, limit=1, notification_id=None):
+    if str(config.get("DEMO_MODE", False)).strip().lower() in {"1", "true", "yes", "on"}:
+        return 0
     from .messaging import _send_smtp, _smtp_ready, smtp_error
     with connect(path) as db:
         rows = db.execute("SELECT id FROM admin_notifications n WHERE (email_status='pending' OR EXISTS (SELECT 1 FROM push_deliveries p WHERE p.notification_id=n.id AND p.status='pending'))" + (" AND n.id=?" if notification_id is not None else "") + " ORDER BY id LIMIT ?", (int(notification_id),limit) if notification_id is not None else (limit,)).fetchall()
