@@ -353,10 +353,10 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
         return true;
     }
     document.addEventListener('focusin', event => {
-        if (event.target.closest('form[method="post"], a[href*="/auth/google"]')) prepareLoader();
+        if (event.target.closest('form[method="post"], a[href*="/auth/google"], a[href="/masuk"], a[href="/daftar"], a[href="/login"], a[href="/book"], a[href="/dasbor"]')) prepareLoader();
     });
     document.addEventListener('pointerover', event => {
-        if (event.target.closest('form[method="post"], a[href*="/auth/google"]')) prepareLoader();
+        if (event.target.closest('form[method="post"], a[href*="/auth/google"], a[href="/masuk"], a[href="/daftar"], a[href="/login"], a[href="/book"], a[href="/dasbor"]')) prepareLoader();
     }, {passive:true});
     document.addEventListener('submit', event => {
         const form = event.target;
@@ -377,9 +377,25 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
             event.shiftKey || event.altKey || link.hasAttribute('download') ||
             (link.target && link.target !== '_self')) return;
         const target = new URL(link.href, location.href);
-        if (target.origin === location.origin && target.pathname === '/auth/google') {
-            if (!showProcessing('Menghubungkan ke Google…')) event.preventDefault();
-        }
+        if (target.origin !== location.origin ||
+            (target.pathname === location.pathname && target.search === location.search)) return;
+        const labels = {
+            '/masuk': 'Membuka halaman masuk…',
+            '/daftar': 'Membuka pendaftaran akun…',
+            '/login': 'Membuka login admin…',
+            '/book': 'Menyiapkan halaman booking…',
+            '/dasbor': 'Membuka dasbor…',
+            '/verifikasi': 'Membuka verifikasi akun…',
+            '/auth/google': 'Menghubungkan ke Google…',
+        };
+        if (!labels[target.pathname]) return;
+        event.preventDefault();
+        if (!showProcessing(labels[target.pathname])) return;
+        // Let the browser paint the loading screen before navigating, including
+        // when the destination is cached. No artificial waiting timer is added.
+        window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => location.assign(target.href));
+        });
     });
     window.addEventListener('pageshow', () => {
         pending = false;
