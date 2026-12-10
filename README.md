@@ -212,7 +212,7 @@ frontend/
 ├── templates/          Template HTML/Jinja
 ├── static/             CSS, JavaScript, logo, dan foto model rambut
 ├── hero/               Sumber React, CSS, dan foto hero
-└── loading/            Entry React untuk indikator pemuatan jadwal
+└── loading/            Entry React untuk indikator proses formulir
 components/ui/          Komponen React: hero, tombol, dan LoaderGrid
 lib/                    Utilitas TypeScript
 scripts/                Build aset dan alat administrasi
@@ -245,7 +245,8 @@ Struktur shadcn sudah dikonfigurasi lewat `components.json`, dengan komponen pad
 
 - Komponen: `components/ui/loader-grid.tsx`; contoh pemakaian: `components/ui/demo.tsx`.
 - Animasi dan gaya komponen: `components/ui/loader-grid.css`. Gaya Tailwind utama tetap berada di `frontend/hero/hero.css`; gaya halaman Flask di `frontend/static/style.css`.
-- Entry `frontend/loading/main.tsx` menghasilkan `hero/loader.js` dan `hero/loader.css`. React dimuat sesuai kebutuhan ketika form mengambil jadwal, dengan kode React bersama untuk hero dan loader.
+- Entry `frontend/loading/main.tsx` menghasilkan `hero/loader.js` dan `hero/loader.css`. React dimuat saat pengguna berinteraksi dengan formulir, dengan kode React bersama untuk hero dan loader.
+- Loader ditampilkan sebagai layar tunggu saat masuk, keluar, menghubungkan Google, dan menyimpan formulir. Indikator hilang ketika halaman tujuan terbuka atau halaman dipulihkan lewat tombol Kembali. Pemilihan tanggal dan pengambilan slot tidak memakai layar tunggu ini.
 - Loader tidak memerlukan props, state, provider, ikon, atau gambar tambahan. Ukurannya mengikuti `em`, mendukung pengurangan gerakan, dan didampingi teks status yang dapat dibaca pembaca layar.
 
 ```tsx

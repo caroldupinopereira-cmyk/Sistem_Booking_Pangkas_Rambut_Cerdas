@@ -11,6 +11,13 @@
         <script src="{{ url_for('static',filename='app.js',v=script_version) }}" data-loader-module="{{ url_for('static',filename='hero/loader.js',v=script_version) }}" defer></script>
     </head>
     <body class="{% if request.path.startswith('/admin') %}admin-body{% endif %}">
+        <div class="process-overlay" data-process-overlay hidden role="status" aria-live="polite" aria-atomic="true">
+            <div class="process-card">
+                <div class="process-loader" data-process-loader aria-hidden="true"><div class="loader-grid"><span class="beforeEl"></span><span class="afterEl"></span></div></div>
+                <strong data-process-message>Mohon tunggu…</strong>
+                <p>Permintaanmu sedang diproses.</p>
+            </div>
+        </div>
         <a class="skip" href="#main">Lewati navigasi</a>
         {% macro csrf_field() %}
             <input type="hidden" name="csrf" value="{{ csrf() }}">

@@ -1,25 +1,5 @@
 'use strict';
 
-const loaderModuleUrl = document.currentScript?.dataset.loaderModule;
-let loaderModulePromise;
-function showSlotLoader(host) {
-    let disposed = false;
-    let unmount;
-    // Avoid flashing an animation for requests that complete immediately.
-    const timer = window.setTimeout(() => {
-        if (!loaderModuleUrl || disposed || !host.isConnected) return;
-        loaderModulePromise ||= import(loaderModuleUrl);
-        loaderModulePromise.then(module => {
-            if (!disposed && host.isConnected) unmount = module.mountLoader(host);
-        }).catch(() => { loaderModulePromise = undefined; });
-    }, 150);
-    return () => {
-        disposed = true;
-        window.clearTimeout(timer);
-        if (unmount) { unmount(); unmount = undefined; }
-    };
-}
-
 document.querySelectorAll('[data-flash-message]').forEach(message => {
     const duration = message.classList.contains('error') ? 8000 : 5000;
     window.setTimeout(() => {
@@ -34,7 +14,6 @@ document.querySelectorAll('.slot-form').forEach(form => {
         submit = form.querySelector('.booking-submit'),
         date = form.querySelector('[name=date]');
     let revision = 0;
-    let stopLoading = () => {};
     const toDateString = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     if (date) {
         const max = new Date(date.min + 'T00:00:00');
@@ -45,22 +24,11 @@ document.querySelectorAll('.slot-form').forEach(form => {
         const current = ++revision;
         start.value = '';
         submit.disabled = true;
-        stopLoading();
         list.replaceChildren();
-        list.setAttribute('aria-busy', 'true');
-        const loading = document.createElement('div');
-        loading.className = 'slot-loading';
-        loading.setAttribute('role', 'status');
-        const loaderHost = document.createElement('span');
-        loaderHost.className = 'slot-loading-animation';
-        loaderHost.setAttribute('aria-hidden', 'true');
         const msg = document.createElement('p');
-        msg.className = 'muted slot-loading-text';
+        msg.className = 'muted';
         msg.textContent = 'Memeriksa jadwal…';
-        loading.append(loaderHost, msg);
-        list.append(loading);
-        const disposeLoader = showSlotLoader(loaderHost);
-        stopLoading = disposeLoader;
+        list.append(msg);
         const query = new URLSearchParams({
             date: date.value
         });
@@ -70,9 +38,6 @@ document.querySelectorAll('.slot-form').forEach(form => {
                 barber = form.querySelector('[name=barber_id]');
             if (!service || !barber?.value) {
                 msg.textContent = 'Layanan atau kapster belum tersedia.';
-                disposeLoader();
-                loaderHost.remove();
-                list.setAttribute('aria-busy', 'false');
                 return;
             }
             query.set('service', service.value);
@@ -91,9 +56,7 @@ document.querySelectorAll('.slot-form').forEach(form => {
             }
             const data = await response.json();
             if (current !== revision) return;
-            disposeLoader();
             list.replaceChildren();
-            msg.className = 'muted';
             if (!response.ok) throw new Error(data.error || 'Jadwal belum dapat dimuat.');
             if (!data.slots.length) {
                 msg.textContent = date.value === date.min
@@ -124,9 +87,7 @@ document.querySelectorAll('.slot-form').forEach(form => {
             }
         } catch (error) {
             if (current !== revision) return;
-            disposeLoader();
             list.replaceChildren();
-            msg.className = 'muted';
             msg.textContent = error.name === 'TimeoutError'
                 ? 'Memuat jadwal terlalu lama. Coba lagi atau pilih tanggal lain.'
                 : (error.message || 'Koneksi gagal. Ubah tanggal untuk mencoba lagi.');
@@ -137,9 +98,6 @@ document.querySelectorAll('.slot-form').forEach(form => {
             retry.addEventListener('click', load);
             list.append(retry);
             list.append(msg);
-        } finally {
-            disposeLoader();
-            if (current === revision) list.setAttribute('aria-busy', 'false');
         }
     }
     form.querySelectorAll('[name=service_id],[name=barber_id],[name=date]').forEach(el => el.addEventListener('change', load));
@@ -148,8 +106,6 @@ document.querySelectorAll('.slot-form').forEach(form => {
             event.preventDefault();
             return;
         }
-        submit.disabled = true;
-        submit.textContent = 'Menyimpan…';
     });
     load();
 });
@@ -371,3 +327,63 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
     form.addEventListener('change', updatePreview);
     updatePreview();
 });
+
+// Show a processing screen only for real submissions/navigation, never slot fetches.
+(() => {
+    const overlay = document.querySelector('[data-process-overlay]');
+    if (!overlay) return;
+    const message = overlay.querySelector('[data-process-message]');
+    const host = overlay.querySelector('[data-process-loader]');
+    const moduleUrl = document.querySelector('script[data-loader-module]')?.dataset.loaderModule;
+    let preparing;
+    let pending = false;
+    function prepareLoader() {
+        if (!moduleUrl || preparing) return;
+        // Server-rendered matching markup provides immediate animation even if
+        // navigation starts before the React chunk has finished downloading.
+        preparing = import(moduleUrl).then(module => module.mountLoader(host)).catch(() => { preparing = undefined; });
+    }
+    function showProcessing(text) {
+        if (pending) return false;
+        pending = true;
+        message.textContent = text;
+        overlay.hidden = false;
+        document.body.setAttribute('aria-busy', 'true');
+        prepareLoader();
+        return true;
+    }
+    document.addEventListener('focusin', event => {
+        if (event.target.closest('form[method="post"], a[href*="/auth/google"]')) prepareLoader();
+    });
+    document.addEventListener('pointerover', event => {
+        if (event.target.closest('form[method="post"], a[href*="/auth/google"]')) prepareLoader();
+    }, {passive:true});
+    document.addEventListener('submit', event => {
+        const form = event.target;
+        if (event.defaultPrevented || form.method.toLowerCase() !== 'post' ||
+            (form.target && form.target !== '_self')) return;
+        const action = new URL(form.action, location.href);
+        if (action.origin !== location.origin) return;
+        const text = ['/masuk','/login','/demo/masuk'].includes(action.pathname) ? 'Sedang masuk…'
+            : ['/keluar','/logout'].includes(action.pathname) ? 'Sedang keluar…'
+            : action.pathname === '/daftar' ? 'Memproses pendaftaran…'
+            : action.pathname === '/verifikasi' ? 'Memverifikasi akun…'
+            : 'Menyimpan perubahan…';
+        if (!showProcessing(text)) event.preventDefault();
+    });
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey || link.hasAttribute('download') ||
+            (link.target && link.target !== '_self')) return;
+        const target = new URL(link.href, location.href);
+        if (target.origin === location.origin && target.pathname === '/auth/google') {
+            if (!showProcessing('Menghubungkan ke Google…')) event.preventDefault();
+        }
+    });
+    window.addEventListener('pageshow', () => {
+        pending = false;
+        overlay.hidden = true;
+        document.body.removeAttribute('aria-busy');
+    });
+})();
