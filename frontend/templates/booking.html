@@ -1,107 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Booking {{ b.code }}{% endblock %}
 {% block content %}
-    <section class="detail-heading">
-        <span class="eyebrow">JADWAL KUNJUNGANMU</span>
-        <h1>
-            {{ 'Booking percobaan,' if demo_mode else ('Sampai bertemu,' if b.status=='scheduled' else 'Detail booking,') }}
-            <br>
-            <em>{{ b.name }}.</em>
-        </h1>
-        <p>Simpan tautan halaman ini. Tautan bersifat pribadi dan dapat digunakan untuk mengelola booking.</p>
-        <button class="btn outline" type="button" data-copy-link>Salin tautan booking {{ icon("copy") }}</button>
-        {% if owner %}<a class="btn outline" href="{{ url_for('dasbor') }}">Kembali ke dasbor {{ icon("arrow-right") }}</a>{% endif %}
-        <span class="copy-result" role="status"></span>
-    </section>
-    <div class="detail-grid">
-        <section class="panel booking-ticket">
-            <div class="ticket-head">
-                <img class="ticket-logo" src="{{ url_for('static', filename='logo-barbershop.png') }}" alt="BarberShop" width="1178" height="422">
-                <span class="badge {{ b.status }}">{{ status_labels[b.status] }}</span>
-            </div>
-            <span class="eyebrow">{{ b.code }}</span>
-            <h2>{{ b.service_name }}</h2>
-            <dl>
-                <div>
-                    <dt>Jadwal mulai</dt>
-                    <dd>
-                        {{ b.start|when }} WIB
-                    </dd>
+<div class="booking-receipt">
+    <nav class="br-breadcrumb" aria-label="Navigasi booking"><a href="{{ url_for('dashboard') if is_admin else url_for('dasbor') }}">{{ icon('arrow-left') }} {{ 'Dasbor admin' if is_admin else 'Dasbor saya' }}</a><span>/</span><span>Detail booking</span></nav>
+    <header class="br-heading">
+        <div><span class="eyebrow">YOUR NEXT GOOD LOOK</span><h1>{{ 'Booking dibatalkan.' if b.status == 'cancelled' else ('Perawatan selesai.' if b.status == 'completed' else 'Jadwalmu, sudah tertata.') }}</h1><p>{{ b.name }}, semua detail booking kamu ada di sini.</p></div>
+        <button class="btn outline br-copy" type="button" data-copy-link>{{ icon('copy') }} Salin tautan booking</button>
+    </header>
+    <span class="copy-result br-copy-result" role="status"></span>
+
+    <div class="br-layout">
+        <div class="br-ticket-column">
+            <section class="br-ticket" aria-labelledby="br-service-title">
+                <div class="br-ticket-header">
+                    <div class="br-ticket-brand"><span>{{ icon('scissors') }}</span><div>{{ shop.shop_name }}<small>BOOKING & GROOMING</small></div><span class="badge {{ b.status }}">{{ status_labels[b.status] }}</span></div>
+                    <div class="br-ticket-service"><div><span class="eyebrow">PILIHAN PERAWATANMU</span><h2 id="br-service-title">{{ b.service_name }}</h2></div><span class="br-service-duration">{{ icon('clock') }} {{ b.duration }} menit</span></div>
+                    <div class="br-ticket-code"><span>KODE BOOKING</span><strong>{{ b.code }}</strong>{{ icon('check') }}</div>
                 </div>
-                <div>
-                    <dt>Kapster</dt>
-                    <dd>
-                        {{ b.barber_name }}
-                    </dd>
-                </div>
-                <div>
-                    <dt>Durasi</dt>
-                    <dd>
-                        {{ b.duration }} menit
-                    </dd>
-                </div>
-                <div>
-                    <dt>Harga layanan</dt>
-                    <dd>
-                        {{ b.price|rupiah }}
-                    </dd>
-                </div>
-                <div>
-                    <dt>Sumber</dt>
-                    <dd>
-                        {{ 'Booking online' if b.source=='online' else 'Datang langsung' }}
-                    </dd>
-                </div>
-                {% if b.paid is not none %}
-                    <div>
-                        <dt>Pembayaran tercatat</dt>
-                        <dd>
-                            {{ b.paid|rupiah }}
-                        </dd>
+                <div class="br-ticket-body">
+                    <div class="br-appointment-time"><span class="br-date-tile"><strong>{{ b.start[8:10] }}</strong><small>{{ b.start[5:7] }} / {{ b.start[:4] }}</small></span><div><span class="eyebrow">JADWAL KUNJUNGAN</span><strong>{{ b.start[11:16] }} <small>WIB</small></strong><time datetime="{{ b.start }}">{{ b.start|when }} WIB</time></div><span class="br-time-icon">{{ icon('calendar') }}</span></div>
+                    <div class="br-ticket-facts">
+                        <div><span>{{ icon('user') }}</span><div><small>Kapster pilihan</small><strong>{{ b.barber_name }}</strong></div></div>
+                        <div><span>{{ icon('clock') }}</span><div><small>Durasi layanan</small><strong>{{ b.duration }} menit</strong></div></div>
+                        <div><span>{{ icon('user') }}</span><div><small>Atas nama</small><strong>{{ b.name }}</strong></div></div>
+                        <div><span>{{ icon('calendar') }}</span><div><small>Jenis kunjungan</small><strong>{{ 'Booking online' if b.source == 'online' else 'Datang langsung' }}</strong></div></div>
                     </div>
-                {% endif %}
-            </dl>
-            <p class="help">{{ 'Harga hanya untuk simulasi. Tidak ada pembayaran atau layanan sungguhan.' if demo_mode else 'Bayar di tempat. Jika ada promo, harga akhir dikonfirmasi admin.' }}</p>
-            <div class="notice">{{ 'Versi demo: email dan push tidak dikirim.' if demo_mode else ('Email sedang dalam mode simulasi; pesan tidak dikirim ke alamat pelanggan.' if mail_mode=='demo' else 'Status booking tetap valid meskipun pengiriman email mengalami kendala.') }}</div>
-        </section>
-        <section class="panel">
-            <span class="eyebrow">KELOLA BOOKING</span>
-            <h2>Rencana berubah?</h2>
-            {% if editable and (owner or is_admin) %}
-                <p class="muted">Pilih jadwal pengganti. Layanan dan kapster tetap sama.</p>
-                <form class="slot-form"
-                      data-token="{{ b.token }}"
-                      method="post"
-                      action="{{ url_for('change',token=b.token) }}">
-                    {{ csrf_field() }}<input type="hidden" name="action" value="reschedule">
-                    <input type="hidden" name="start">
-                    <label>
-                        Tanggal baru<input type="date" name="date" min="{{ today }}" value="{{ b.start[:10] }}" required>
-                    </label>
-                    <div class="slot-list" aria-live="polite"></div>
-                    <button class="btn primary wide booking-submit" disabled>Simpan jadwal baru {{ icon("calendar") }}</button>
-                </form>
-                <hr>
-                <form method="post" action="{{ url_for('change',token=b.token) }}"
-                      data-confirm="Batalkan booking ini? Slot akan tersedia untuk pelanggan lain.">
-                    {{ csrf_field() }}<input type="hidden" name="action" value="cancel">
-                    <button class="btn danger wide">Batalkan booking</button>
-                </form>
-            {% else %}
-                <div class="empty-state">
-                    <span>â—·</span>
-                    <h3>{{ 'Batas perubahan mandiri sudah lewat' if b.status=='scheduled' else 'Booking sudah diproses' }}</h3>
-                    <p>Ubah atau batal mandiri tersedia hanya untuk booking terjadwal, minimal 1 jam sebelum pelayanan.</p>
+                    <div class="br-perforation" aria-hidden="true"></div>
+                    <div class="br-price"><div><span>{{ 'Harga simulasi' if demo_mode else 'Harga layanan' }}</span><small>{{ 'Tanpa transaksi sungguhan' if demo_mode else 'Pembayaran dilakukan di tempat' }}</small></div><strong>{{ b.price|rupiah }}</strong></div>
+                    {% if b.paid is not none %}<div class="br-paid">{{ icon('check') }} Pembayaran tercatat <strong>{{ b.paid|rupiah }}</strong></div>{% endif %}
+                    <div class="br-ticket-footer">{{ icon('lock') }} <span>Tautan ini bersifat pribadi. Simpan untuk mengelola jadwalmu.</span></div>
                 </div>
-            {% endif %}
-            {% if shop.admin_email %}
-                <a class="btn outline wide"
-                   href="mailto:{{ shop.admin_email }}"
-                   rel="noreferrer">Hubungi admin {{ icon("mail") }}</a>
-            {% else %}
-                <p class="help">Email admin belum diatur. Hubungi tempat cukur secara langsung.</p>
-            {% endif %}
-        </section>
+            </section>
+            <section class="br-history" aria-label="Aktivitas booking"><div class="br-section-title"><span>{{ icon('refresh') }}</span><h2>Perjalanan booking</h2></div><ol>{% for h in history[:3]|reverse %}<li><span class="br-history-dot"></span><div><strong>{{ h.action|replace('_',' ')|capitalize }}</strong><small>{{ h.created|when }} WIB · {{ h.actor }}</small></div></li>{% endfor %}</ol></section>
+        </div>
+        <aside class="br-side-column" aria-label="Kelola jadwal">
+            <section class="panel br-manage"><div class="br-section-title"><span>{{ icon('settings') }}</span><h2>Kelola booking</h2></div>
+                {% if editable and (owner or is_admin) %}
+                <p class="br-intro">Ada perubahan rencana? Jadwal masih bisa kamu sesuaikan.</p>
+                <details class="br-reschedule"><summary>{{ icon('calendar') }} Ubah jadwal <span aria-hidden="true">+</span></summary><div><p class="help">Layanan dan kapster tetap sama. Pilih tanggal serta jam pengganti.</p><form class="slot-form" data-token="{{ b.token }}" method="post" action="{{ url_for('change',token=b.token) }}">{{ csrf_field() }}<input type="hidden" name="action" value="reschedule"><input type="hidden" name="start"><label>Tanggal baru<input type="date" name="date" min="{{ today }}" value="{{ b.start[:10] }}" required></label><div class="slot-list" aria-live="polite"></div><button class="btn primary wide booking-submit" disabled>Simpan jadwal baru {{ icon('arrow-right') }}</button></form></div></details>
+                <div class="br-cancel"><form method="post" action="{{ url_for('change',token=b.token) }}" data-confirm="Batalkan booking ini? Slot akan tersedia untuk pelanggan lain.">{{ csrf_field() }}<input type="hidden" name="action" value="cancel"><button class="btn outline danger wide" type="submit">Batalkan booking {{ icon('arrow-right') }}</button></form></div>
+                <p class="br-policy">{{ icon('clock') }} Ubah atau batal minimal 1 jam sebelum jadwal.</p>
+                {% else %}
+                <div class="br-state"><span>{{ icon('clock' if b.status == 'scheduled' else 'check') }}</span><h3>{{ 'Batas perubahan mandiri sudah lewat' if b.status == 'scheduled' else ('Booking ini sudah dibatalkan' if b.status == 'cancelled' else 'Booking sudah diproses') }}</h3><p>{{ 'Perubahan mandiri ditutup 1 jam sebelum jadwal. Hubungi admin untuk bantuan.' if b.status == 'scheduled' else 'Detail booking tetap tersimpan sebagai riwayat kunjunganmu.' }}</p></div>
+                {% endif %}
+                {% if shop.admin_email %}<a class="br-contact" href="mailto:{{ shop.admin_email }}">{{ icon('mail') }} Hubungi admin {{ icon('arrow-right') }}</a>{% endif %}
+                {% if owner %}<a class="btn br-dashboard wide" href="{{ url_for('dasbor') }}">Kembali ke dasbor {{ icon('arrow-right') }}</a>{% endif %}
+            </section>
+            <section class="br-note"><span>{{ icon('sparkles' if demo_mode else 'scissors') }}</span><h2>{{ 'Coba alurnya. Temukan gayamu.' if demo_mode else 'Sedikit persiapan, hasil lebih pas.' }}</h2><p>{{ 'Kamu sedang mencoba versi demo. Booking bukan pesanan layanan sungguhan. Tidak ada pembayaran, email, atau push yang dikirim.' if demo_mode else 'Datang sesuai jadwal dan siapkan referensi gaya rambut yang kamu inginkan. Diskusikan pilihanmu dengan kapster.' }}</p><a href="{{ url_for('home') }}#model-rambut">Jelajahi inspirasi rambut {{ icon('arrow-right') }}</a></section>
+        </aside>
     </div>
     {% if is_admin %}
         <section class="panel admin-actions">
@@ -172,4 +118,5 @@
             </ul>
         </section>
     {% endif %}
+</div>
 {% endblock %}

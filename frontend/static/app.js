@@ -107,7 +107,17 @@ document.querySelectorAll('.slot-form').forEach(form => {
             return;
         }
     });
-    load();
+    const disclosure = form.closest('details');
+    if (disclosure && !disclosure.open) {
+        const loadOnOpen = () => {
+            if (!disclosure.open) return;
+            disclosure.removeEventListener('toggle', loadOnOpen);
+            load();
+        };
+        disclosure.addEventListener('toggle', loadOnOpen);
+    } else {
+        load();
+    }
 });
 document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
     if (!window.confirm(form.dataset.confirm)) event.preventDefault();
@@ -333,31 +343,15 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
     const overlay = document.querySelector('[data-process-overlay]');
     if (!overlay) return;
     const message = overlay.querySelector('[data-process-message]');
-    const host = overlay.querySelector('[data-process-loader]');
-    const moduleUrl = document.querySelector('script[data-loader-module]')?.dataset.loaderModule;
-    let preparing;
     let pending = false;
-    function prepareLoader() {
-        if (!moduleUrl || preparing) return;
-        // Server-rendered matching markup provides immediate animation even if
-        // navigation starts before the React chunk has finished downloading.
-        preparing = import(moduleUrl).then(module => module.mountLoader(host)).catch(() => { preparing = undefined; });
-    }
     function showProcessing(text) {
         if (pending) return false;
         pending = true;
         message.textContent = text;
         overlay.hidden = false;
         document.body.setAttribute('aria-busy', 'true');
-        prepareLoader();
         return true;
     }
-    document.addEventListener('focusin', event => {
-        if (event.target.closest('form[method="post"], a[href*="/auth/google"], a[href="/masuk"], a[href="/daftar"], a[href="/login"], a[href="/book"], a[href="/dasbor"]')) prepareLoader();
-    });
-    document.addEventListener('pointerover', event => {
-        if (event.target.closest('form[method="post"], a[href*="/auth/google"], a[href="/masuk"], a[href="/daftar"], a[href="/login"], a[href="/book"], a[href="/dasbor"]')) prepareLoader();
-    }, {passive:true});
     document.addEventListener('submit', event => {
         const form = event.target;
         if (event.defaultPrevented || form.method.toLowerCase() !== 'post' ||
@@ -389,13 +383,8 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
             '/auth/google': 'Menghubungkan ke Google…',
         };
         if (!labels[target.pathname]) return;
-        event.preventDefault();
-        if (!showProcessing(labels[target.pathname])) return;
-        // Let the browser paint the loading screen before navigating, including
-        // when the destination is cached. No artificial waiting timer is added.
-        window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => location.assign(target.href));
-        });
+        // Animate existing CSS immediately; navigation starts in the same event.
+        if (!showProcessing(labels[target.pathname])) event.preventDefault();
     });
     window.addEventListener('pageshow', () => {
         pending = false;

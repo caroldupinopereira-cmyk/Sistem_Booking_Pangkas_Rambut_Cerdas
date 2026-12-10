@@ -8,7 +8,7 @@
         <title>{% block title %}{{ shop.shop_name }}{% endblock %} Â· Booking Pangkas</title>
         <link rel="stylesheet" href="{{ url_for('static',filename='style.css',v=asset_version) }}">
         <link rel="stylesheet" href="{{ url_for('static',filename='hero/loader.css',v=script_version) }}">
-        <script src="{{ url_for('static',filename='app.js',v=script_version) }}" data-loader-module="{{ url_for('static',filename='hero/loader.js',v=script_version) }}" defer></script>
+        <script src="{{ url_for('static',filename='app.js',v=script_version) }}" defer></script>
     </head>
     <body class="{% if request.path.startswith('/admin') %}admin-body{% endif %}">
         <div class="process-overlay" data-process-overlay hidden role="status" aria-live="polite" aria-atomic="true">
