@@ -23,6 +23,7 @@
     "components",
     "lib",
     "frontend/hero",
+    "frontend/loading",
     "vite.config.ts"
   ]
 }

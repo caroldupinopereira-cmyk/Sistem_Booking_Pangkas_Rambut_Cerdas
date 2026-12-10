@@ -7,7 +7,8 @@
         {% if is_admin %}<link rel="manifest" href="{{ url_for('manifest') }}">{% endif %}
         <title>{% block title %}{{ shop.shop_name }}{% endblock %} Â· Booking Pangkas</title>
         <link rel="stylesheet" href="{{ url_for('static',filename='style.css',v=asset_version) }}">
-        <script src="{{ url_for('static',filename='app.js',v=script_version) }}" defer></script>
+        <link rel="stylesheet" href="{{ url_for('static',filename='hero/loader.css',v=script_version) }}">
+        <script src="{{ url_for('static',filename='app.js',v=script_version) }}" data-loader-module="{{ url_for('static',filename='hero/loader.js',v=script_version) }}" defer></script>
     </head>
     <body class="{% if request.path.startswith('/admin') %}admin-body{% endif %}">
         <a class="skip" href="#main">Lewati navigasi</a>

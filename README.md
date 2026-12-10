@@ -211,8 +211,9 @@ backend/
 frontend/
 ├── templates/          Template HTML/Jinja
 ├── static/             CSS, JavaScript, logo, dan foto model rambut
-└── hero/               Sumber React, CSS, dan foto hero
-components/ui/          Komponen React untuk hero dan tombol
+├── hero/               Sumber React, CSS, dan foto hero
+└── loading/            Entry React untuk indikator pemuatan jadwal
+components/ui/          Komponen React: hero, tombol, dan LoaderGrid
 lib/                    Utilitas TypeScript
 scripts/                Build aset dan alat administrasi
 tests/                  Pengujian aplikasi dan adapter database
@@ -237,6 +238,23 @@ Ubah sumber tampilan di `frontend/` atau `components/`, lalu jalankan:
 Perintah ini memeriksa TypeScript, membangun hero melalui Vite, lalu menyalin aset yang diizinkan ke `public/static/`. Edit aset sumber, bukan salinan hasil build.
 
 Hero React digunakan pada beranda `/` dan halaman `/hero` melalui `components/ui/image-stream-hero.tsx`. Tailwind tanpa preflight dibatasi ke `#hero-root`. Sumber foto tercatat di `frontend/hero/images/sources.json` dan `frontend/static/hairstyles/sources.json`.
+
+### Komponen LoaderGrid
+
+Struktur shadcn sudah dikonfigurasi lewat `components.json`, dengan komponen pada `components/ui/` dan alias `@/components/ui`. Proyek memakai TypeScript dan Tailwind CSS **3**, sehingga tidak memerlukan pemasangan ulang shadcn, Tailwind 4, atau `tw-animate-css` untuk loader ini.
+
+- Komponen: `components/ui/loader-grid.tsx`; contoh pemakaian: `components/ui/demo.tsx`.
+- Animasi dan gaya komponen: `components/ui/loader-grid.css`. Gaya Tailwind utama tetap berada di `frontend/hero/hero.css`; gaya halaman Flask di `frontend/static/style.css`.
+- Entry `frontend/loading/main.tsx` menghasilkan `hero/loader.js` dan `hero/loader.css`. React dimuat sesuai kebutuhan ketika form mengambil jadwal, dengan kode React bersama untuk hero dan loader.
+- Loader tidak memerlukan props, state, provider, ikon, atau gambar tambahan. Ukurannya mengikuti `em`, mendukung pengurangan gerakan, dan didampingi teks status yang dapat dibaca pembaca layar.
+
+```tsx
+import LoaderGrid from "@/components/ui/loader-grid";
+
+export default function LoadingExample() {
+  return <LoaderGrid />;
+}
+```
 
 ### Pemeriksaan kode
 

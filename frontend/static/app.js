@@ -1,5 +1,25 @@
 'use strict';
 
+const loaderModuleUrl = document.currentScript?.dataset.loaderModule;
+let loaderModulePromise;
+function showSlotLoader(host) {
+    let disposed = false;
+    let unmount;
+    // Avoid flashing an animation for requests that complete immediately.
+    const timer = window.setTimeout(() => {
+        if (!loaderModuleUrl || disposed || !host.isConnected) return;
+        loaderModulePromise ||= import(loaderModuleUrl);
+        loaderModulePromise.then(module => {
+            if (!disposed && host.isConnected) unmount = module.mountLoader(host);
+        }).catch(() => { loaderModulePromise = undefined; });
+    }, 150);
+    return () => {
+        disposed = true;
+        window.clearTimeout(timer);
+        if (unmount) { unmount(); unmount = undefined; }
+    };
+}
+
 document.querySelectorAll('[data-flash-message]').forEach(message => {
     const duration = message.classList.contains('error') ? 8000 : 5000;
     window.setTimeout(() => {
@@ -14,6 +34,7 @@ document.querySelectorAll('.slot-form').forEach(form => {
         submit = form.querySelector('.booking-submit'),
         date = form.querySelector('[name=date]');
     let revision = 0;
+    let stopLoading = () => {};
     const toDateString = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     if (date) {
         const max = new Date(date.min + 'T00:00:00');
@@ -24,11 +45,22 @@ document.querySelectorAll('.slot-form').forEach(form => {
         const current = ++revision;
         start.value = '';
         submit.disabled = true;
+        stopLoading();
         list.replaceChildren();
+        list.setAttribute('aria-busy', 'true');
+        const loading = document.createElement('div');
+        loading.className = 'slot-loading';
+        loading.setAttribute('role', 'status');
+        const loaderHost = document.createElement('span');
+        loaderHost.className = 'slot-loading-animation';
+        loaderHost.setAttribute('aria-hidden', 'true');
         const msg = document.createElement('p');
-        msg.className = 'muted';
+        msg.className = 'muted slot-loading-text';
         msg.textContent = 'Memeriksa jadwal…';
-        list.append(msg);
+        loading.append(loaderHost, msg);
+        list.append(loading);
+        const disposeLoader = showSlotLoader(loaderHost);
+        stopLoading = disposeLoader;
         const query = new URLSearchParams({
             date: date.value
         });
@@ -38,6 +70,9 @@ document.querySelectorAll('.slot-form').forEach(form => {
                 barber = form.querySelector('[name=barber_id]');
             if (!service || !barber?.value) {
                 msg.textContent = 'Layanan atau kapster belum tersedia.';
+                disposeLoader();
+                loaderHost.remove();
+                list.setAttribute('aria-busy', 'false');
                 return;
             }
             query.set('service', service.value);
@@ -56,7 +91,9 @@ document.querySelectorAll('.slot-form').forEach(form => {
             }
             const data = await response.json();
             if (current !== revision) return;
+            disposeLoader();
             list.replaceChildren();
+            msg.className = 'muted';
             if (!response.ok) throw new Error(data.error || 'Jadwal belum dapat dimuat.');
             if (!data.slots.length) {
                 msg.textContent = date.value === date.min
@@ -87,7 +124,9 @@ document.querySelectorAll('.slot-form').forEach(form => {
             }
         } catch (error) {
             if (current !== revision) return;
+            disposeLoader();
             list.replaceChildren();
+            msg.className = 'muted';
             msg.textContent = error.name === 'TimeoutError'
                 ? 'Memuat jadwal terlalu lama. Coba lagi atau pilih tanggal lain.'
                 : (error.message || 'Koneksi gagal. Ubah tanggal untuk mencoba lagi.');
@@ -98,6 +137,9 @@ document.querySelectorAll('.slot-form').forEach(form => {
             retry.addEventListener('click', load);
             list.append(retry);
             list.append(msg);
+        } finally {
+            disposeLoader();
+            if (current === revision) list.setAttribute('aria-busy', 'false');
         }
     }
     form.querySelectorAll('[name=service_id],[name=barber_id],[name=date]').forEach(el => el.addEventListener('change', load));
