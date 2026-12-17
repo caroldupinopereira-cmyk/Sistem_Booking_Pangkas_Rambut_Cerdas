@@ -333,6 +333,7 @@ def create_app(test_config=None):
             asset_version=(ROOT / FRONTEND / STATIC / "style.css").stat().st_mtime_ns,
             script_version=(ROOT / FRONTEND / STATIC / "app.js").stat().st_mtime_ns,
             hero_version=hero_version,
+            admin_asset_version=(ROOT / FRONTEND / STATIC / "admin.css").stat().st_mtime_ns,
             shop=cfg,
             status_labels=STATUS,
             days=DAYS,

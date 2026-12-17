@@ -1,60 +1,60 @@
 {% extends "base.html" %}
 {% block title %}Dashboard admin{% endblock %}
 {% block content %}
-    <div class="page-heading">
+    <div class="page-heading admin-overview-heading">
         <div>
-            <span class="eyebrow">OVERVIEW</span>
+            <span class="eyebrow">DASHBOARD / OPERASIONAL</span>
             <h1>Hari yang tertata.</h1>
-            <p class="muted">Kelola jadwal, sambut pelanggan, catat setiap kunjungan.</p>
+            <p class="muted">Satu ruang untuk jadwal, pelanggan, dan pelayanan.</p>
         </div>
-        <a class="btn primary" href="{{ url_for('walkin') }}">{{ icon("plus") }} Pelanggan langsung</a>
+        <span class="admin-date-chip">{{ icon('calendar') }} {{ date }} <small>WIB</small></span>
     </div>
-    <section class="panel notification-panel" id="notifikasi">
-        <div class="section-heading">
-            <div><span class="eyebrow">PEMBARUAN BOOKING</span><h2>{{ icon("bell") }} Notifikasi admin</h2></div>
-            <button class="btn outline small" type="button" data-notifications-read {% if not notification_data.unread %}disabled{% endif %}>Tandai sudah dibaca</button>
+    <section class="admin-welcome" aria-labelledby="admin-welcome-title">
+        <div class="admin-welcome-copy">
+            <span class="eyebrow">{{ shop.shop_name }} · RUANG ADMIN</span>
+            <h2 id="admin-welcome-title">Pelayanan lancar.<br>Pelanggan nyaman.</h2>
+            <p>Pantau kunjungan dan siapkan kursi berikutnya. Mulai dari jadwal yang sudah terencana.</p>
+            <div class="admin-quick-actions"><a class="btn primary" href="{{ url_for('walkin') }}">{{ icon('plus') }} Pelanggan langsung</a><a href="#jadwal-pelanggan">Lihat jadwal {{ icon('arrow-right') }}</a></div>
         </div>
-        {% if mail_mode == 'demo' %}<div class="notice">Email admin masih dalam mode simulasi. Aktifkan MAIL_MODE=smtp dan konfigurasi SMTP di Vercel untuk pengiriman sungguhan. Notifikasi dashboard dan perangkat tetap dapat digunakan.</div>{% endif %}
-        <p class="help" data-notifications-status>Pembaruan otomatis setiap 30 detik saat halaman aktif, untuk semua tanggal booking.</p>
-        <div data-notifications-list data-latest-id="{{ notification_data.latest_id }}">
-            {% for n in notification_data['items'] %}
-            <a class="notification-item {{ 'is-unread' if not n.read_at else '' }}" href="{{ url_for('booking_detail',token=n.token) }}"><strong>{{ n.title }}</strong><span>{{ n.body }}</span><small>{{ n.created|when }} WIB</small></a>
-            {% else %}<p class="muted">Belum ada notifikasi. Booking baru, perubahan, dan pembatalan pelanggan akan muncul di sini.</p>{% endfor %}
+        <div class="admin-service-summary">
+            <span class="admin-summary-icon">{{ icon('scissors') }}</span>
+            <span>AKTIVITAS PADA TANGGAL INI</span>
+            <strong>{{ counts.arrived + counts.serving }} <small>pelanggan</small></strong>
+            <p><span class="status-dot"></span> {{ counts.serving }} dilayani · {{ counts.arrived }} sudah hadir</p>
+            <a href="{{ url_for('analytics') }}">Buka analisis kunjungan {{ icon('arrow-right') }}</a>
         </div>
-        <div class="notification-device">
-            <div><b>Notifikasi browser / HP</b><p class="help">Aktifkan pada perangkat admin ini. Di iPhone/iPad, tambahkan website ke Layar Utama lalu buka dari sana.</p></div>
-            <button class="btn outline small" type="button" data-push-enable>Aktifkan notifikasi perangkat</button>
-            <button class="btn outline small" type="button" data-push-disable>Nonaktifkan perangkat ini</button>
-        </div>
-        <p class="help" data-push-status role="status">Maksimal tiga perangkat. Email pemberitahuan dikirim ke email akun admin aktif jika SMTP sudah dikonfigurasi.</p>
-        <p class="help" data-notification-announcement role="status" aria-live="polite"></p>
     </section>
     <div class="stats">
         <div class="stat">
+            <span class="admin-stat-icon">{{ icon('calendar') }}</span>
             <span>Total jadwal</span>
             <strong>{{ rows|length }}</strong>
             <small>Termasuk batal dan no-show</small>
         </div>
         <div class="stat">
+            <span class="admin-stat-icon">{{ icon('clock') }}</span>
             <span>Menunggu kunjungan</span>
             <strong>{{ counts.scheduled }}</strong>
             <small>{{ counts.arrived }} sudah hadir · {{ counts.serving }} dilayani</small>
         </div>
         <div class="stat">
+            <span class="admin-stat-icon">{{ icon('check') }}</span>
             <span>Pelayanan selesai</span>
             <strong>{{ counts.completed }}</strong>
             <small>{{ counts.no_show }} no-show · {{ counts.cancelled }} batal</small>
         </div>
         <div class="stat accent">
+            <span class="admin-stat-icon">{{ icon('chart') }}</span>
             <span>Pembayaran tercatat</span>
             <strong class="money">{{ revenue|rupiah }}</strong>
             <small>Hanya layanan selesai pada tanggal ini</small>
         </div>
     </div>
-    <section class="panel">
+    <section class="panel admin-schedule" id="jadwal-pelanggan">
         <div class="section-heading">
             <div>
-                <h2>Jadwal pelanggan</h2>
+                <span class="eyebrow">KALENDER KUNJUNGAN</span>
+                <h2>Jadwal pelanggan <span class="admin-total-pill">{{ rows|length }}</span></h2>
                 <span class="muted">Semua kapster · waktu WIB</span>
             </div>
             <form method="get">
@@ -74,7 +74,7 @@
                             <th>Pelanggan</th>
                             <th>Layanan / kapster</th>
                             <th>Status</th>
-                            <th></th>
+                            <th><span class="sr-only">Tindakan</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -112,6 +112,26 @@
                    class="btn outline">Buka halaman booking {{ icon("arrow-right") }}</a>
             </div>
         {% endif %}
+    </section>
+    <section class="panel notification-panel" id="notifikasi">
+        <div class="section-heading">
+            <div><span class="eyebrow">PEMBARUAN BOOKING</span><h2>{{ icon("bell") }} Notifikasi admin</h2></div>
+            <button class="btn outline small" type="button" data-notifications-read {% if not notification_data.unread %}disabled{% endif %}>Tandai sudah dibaca</button>
+        </div>
+        {% if mail_mode == 'demo' %}<div class="notice">Email admin masih dalam mode simulasi. Aktifkan MAIL_MODE=smtp dan konfigurasi SMTP di Vercel untuk pengiriman sungguhan. Notifikasi dashboard dan perangkat tetap dapat digunakan.</div>{% endif %}
+        <p class="help" data-notifications-status>Pembaruan otomatis setiap 30 detik saat halaman aktif, untuk semua tanggal booking.</p>
+        <div data-notifications-list data-latest-id="{{ notification_data.latest_id }}">
+            {% for n in notification_data['items'] %}
+            <a class="notification-item {{ 'is-unread' if not n.read_at else '' }}" href="{{ url_for('booking_detail',token=n.token) }}"><strong>{{ n.title }}</strong><span>{{ n.body }}</span><small>{{ n.created|when }} WIB</small></a>
+            {% else %}<p class="muted">Belum ada notifikasi. Booking baru, perubahan, dan pembatalan pelanggan akan muncul di sini.</p>{% endfor %}
+        </div>
+        <div class="notification-device">
+            <div><b>Notifikasi browser / HP</b><p class="help">Aktifkan pada perangkat admin ini. Di iPhone/iPad, tambahkan website ke Layar Utama lalu buka dari sana.</p></div>
+            <button class="btn outline small" type="button" data-push-enable>Aktifkan notifikasi perangkat</button>
+            <button class="btn outline small" type="button" data-push-disable>Nonaktifkan perangkat ini</button>
+        </div>
+        <p class="help" data-push-status role="status">Maksimal tiga perangkat. Email pemberitahuan dikirim ke email akun admin aktif jika SMTP sudah dikonfigurasi.</p>
+        <p class="help" data-notification-announcement role="status" aria-live="polite"></p>
     </section>
     <div class="notice">
         <b>Catatan pelayanan.</b> Booking tidak menghilangkan kemungkinan keterlambatan. Jika pelayanan molor, informasikan kepada pelanggan berikutnya.
