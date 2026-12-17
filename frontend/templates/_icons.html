@@ -62,3 +62,24 @@
 {% endif %}
 </svg>
 {%- endmacro %}
+{% macro customer_icon(name) -%}
+<svg class="customer-art-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+{% if name == 'overview' %}
+<rect x="6" y="7" width="16" height="20" rx="5" fill="#D8E6F3"/><rect x="26" y="7" width="16" height="13" rx="5" fill="#C94754"/><rect x="6" y="31" width="16" height="10" rx="4" fill="#315F8F"/><rect x="26" y="24" width="16" height="17" rx="5" fill="#D8E6F3"/><path d="M11 21v-5m5 5v-9m15 23 3-4 3 2" stroke="#173B63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+{% elif name == 'booking' %}
+<rect x="6" y="9" width="33" height="32" rx="7" fill="#D8E6F3"/><rect x="6" y="9" width="33" height="11" rx="5" fill="#315F8F"/><path d="M14 6v7m17-7v7" stroke="#173B63" stroke-width="3" stroke-linecap="round"/><rect x="12" y="25" width="5" height="5" rx="1.5" fill="#7D9DBB"/><rect x="20" y="25" width="5" height="5" rx="1.5" fill="#7D9DBB"/><circle cx="36" cy="35" r="10" fill="#C94754" stroke="white" stroke-width="2"/><path d="M36 30v10m-5-5h10" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+{% elif name == 'style' %}
+<g transform="rotate(35 30 21)"><rect x="25" y="5" width="12" height="29" rx="4" fill="#D8E6F3" stroke="#315F8F" stroke-width="2"/><path d="M25 11h7m-7 6h7m-7 6h7m-7 6h7" stroke="#315F8F" stroke-width="2"/></g><circle cx="11" cy="34" r="5" fill="#F9E3E5" stroke="#C94754" stroke-width="2.5"/><circle cx="24" cy="39" r="5" fill="#F9E3E5" stroke="#C94754" stroke-width="2.5"/><path d="m14 30 13-19m-5 24L10 12" stroke="#173B63" stroke-width="2.8" stroke-linecap="round"/><circle cx="18" cy="26" r="2.2" fill="#C94754"/>
+{% elif name == 'schedule' %}
+<rect x="8" y="7" width="31" height="36" rx="7" fill="#D8E6F3"/><rect x="15" y="4" width="17" height="8" rx="3" fill="#315F8F"/><path d="M15 20h17m-17 6h8m-8 6h6" stroke="#7D9DBB" stroke-width="2.5" stroke-linecap="round"/><circle cx="34" cy="34" r="10" fill="#C94754" stroke="#fff" stroke-width="2"/><path d="m29.5 34 3 3 6-6" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+{% elif name == 'profile' %}
+<circle cx="24" cy="23" r="19" fill="#D8E6F3"/><circle cx="24" cy="18" r="7" fill="#315F8F"/><path d="M12 37v-3c0-6 5-10 12-10s12 4 12 10v3" fill="#315F8F"/><path d="M20 17c2 0 4-1 5-3 1 2 3 3 5 3" stroke="#173B63" stroke-width="2" stroke-linecap="round"/><circle cx="37" cy="36" r="8" fill="#C94754" stroke="#fff" stroke-width="2"/><path d="m34 36 2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+{% elif name == 'wash' %}
+<path d="M23 5S9 21 9 30a14 14 0 0 0 28 0C37 21 23 5 23 5Z" fill="#D8E6F3"/><path d="M23 13s-9 11-9 17a9 9 0 0 0 18 0" fill="#315F8F"/><path d="M18 31c0 3 2 5 5 5" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="m37 6 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#C94754"/>
+{% elif name == 'beard' %}
+<path d="M9 13v13c0 10 10 17 15 19 5-2 15-9 15-19V13l-6 8-9 4-9-4-6-8Z" fill="#173B63"/><path d="M13 15c4 0 7-4 11-4s7 4 11 4c0 7-7 9-11 5-4 4-11 2-11-5Z" fill="#315F8F"/><path d="M19 31c3 2 7 2 10 0" stroke="#D8E6F3" stroke-width="2.5" stroke-linecap="round"/><path d="m37 4 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5L37 4Z" fill="#C94754"/>
+{% else %}
+<g transform="rotate(30 24 24)"><rect x="13" y="15" width="22" height="28" rx="7" fill="#D8E6F3" stroke="#315F8F" stroke-width="2"/><rect x="11" y="8" width="26" height="10" rx="2" fill="#173B63"/><path d="M15 5v6m6-6v6m6-6v6m6-6v6" stroke="#173B63" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="23" width="12" height="4" rx="2" fill="#C94754"/><path d="M20 33h8m-8 4h8" stroke="#7D9DBB" stroke-width="2" stroke-linecap="round"/></g>
+{% endif %}
+</svg>
+{%- endmacro %}

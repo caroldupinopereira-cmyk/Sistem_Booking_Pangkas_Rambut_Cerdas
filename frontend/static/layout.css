@@ -45,3 +45,12 @@ html{scroll-padding-top:calc(var(--site-header-height) + 24px)}
 @media(max-width:760px){.customer-dashboard .cd-nav{gap:4px;padding:7px;min-height:68px;margin-bottom:22px;border-radius:12px}.customer-dashboard .cd-nav>a{min-height:49px;padding:7px 11px;gap:7px;flex-shrink:0}.cd-nav-icon{width:27px;height:27px;border-radius:8px}.customer-dashboard .cd-nav .cd-nav-icon>.icon{width:16px;height:16px}}
 @media(max-width:540px){.customer-dashboard .cd-nav{scrollbar-width:none}.customer-dashboard .cd-nav>a{flex:1 0 auto;flex-direction:column;gap:5px;padding:7px 8px;min-width:66px;font-size:9px;border-radius:9px}.customer-dashboard .cd-nav .cd-nav-icon{width:25px;height:25px;background:transparent}.customer-dashboard .cd-nav>a.cd-nav-current>.cd-nav-icon{background:#ffffff14}}
 @media(prefers-reduced-motion:reduce){.customer-dashboard .cd-nav>a{transition:none}}
+/* Illustrated customer icons: navy forms, soft blue depth, coral accents. */
+.customer-art-icon{display:block;width:32px;height:32px;flex-shrink:0}
+.customer-dashboard .cd-nav .cd-nav-icon{width:42px;height:42px;border-radius:13px;border:1px solid #e0e8f1;background:linear-gradient(145deg,#fff,#edf3f9);box-shadow:0 3px 7px #173b6309;transition:transform .2s,box-shadow .2s}
+.customer-dashboard .cd-nav>a.cd-nav-current>.cd-nav-icon{background:#fff;border-color:#fff;box-shadow:0 3px 8px #0a213d26}
+.customer-dashboard .cd-nav .customer-art-icon{width:32px;height:32px}
+@media(hover:hover) and (pointer:fine){.customer-dashboard .cd-nav>a:hover .cd-nav-icon{transform:translateY(-2px);box-shadow:0 5px 9px #173b6314}}
+@media(max-width:760px){.customer-dashboard .cd-nav .cd-nav-icon{width:36px;height:36px;border-radius:11px}.customer-dashboard .cd-nav .customer-art-icon{width:28px;height:28px}}
+@media(max-width:540px){.customer-dashboard .cd-nav>a{gap:6px;min-width:69px}.customer-dashboard .cd-nav .cd-nav-icon{width:34px;height:34px}.customer-dashboard .cd-nav .customer-art-icon{width:27px;height:27px}.customer-dashboard .cd-nav>a.cd-nav-current>.cd-nav-icon{background:#fff}}
+@media(prefers-reduced-motion:reduce){.customer-dashboard .cd-nav .cd-nav-icon{transition:none}.customer-dashboard .cd-nav>a:hover .cd-nav-icon{transform:none}}

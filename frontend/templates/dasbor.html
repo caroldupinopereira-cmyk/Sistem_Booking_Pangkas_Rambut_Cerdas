@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% from "_icons.html" import customer_icon %}
 {% block title %}Dasbor pelanggan{% endblock %}
 {% block content %}
 <div class="customer-dashboard">
     <nav class="cd-nav" aria-label="Navigasi dasbor" data-customer-nav>
-        <a class="cd-nav-current" href="#ringkasan" aria-current="location"><span class="cd-nav-icon">{{ icon('overview') }}</span><span>Ringkasan</span></a>
-        <a href="#buat-booking"><span class="cd-nav-icon">{{ icon('calendar-plus') }}</span><span>Booking baru</span></a>
-        <a href="#model-rambut"><span class="cd-nav-icon">{{ icon('comb') }}</span><span>Model rambut</span></a>
-        <a href="#jadwal-saya"><span class="cd-nav-icon">{{ icon('appointment') }}</span><span>Jadwal saya</span></a>
-        <a href="#profil-saya"><span class="cd-nav-icon">{{ icon('user-card') }}</span><span>Profil</span></a>
+        <a class="cd-nav-current" href="#ringkasan" aria-current="location"><span class="cd-nav-icon">{{ customer_icon('overview') }}</span><span>Ringkasan</span></a>
+        <a href="#buat-booking"><span class="cd-nav-icon">{{ customer_icon('booking') }}</span><span>Booking baru</span></a>
+        <a href="#model-rambut"><span class="cd-nav-icon">{{ customer_icon('style') }}</span><span>Model rambut</span></a>
+        <a href="#jadwal-saya"><span class="cd-nav-icon">{{ customer_icon('schedule') }}</span><span>Jadwal saya</span></a>
+        <a href="#profil-saya"><span class="cd-nav-icon">{{ customer_icon('profile') }}</span><span>Profil</span></a>
         <span class="cd-account-label">{{ 'AKUN DEMO' if demo_mode else 'AKUN PELANGGAN' }}</span>
     </nav>
 
@@ -51,7 +52,7 @@
                             {% set service_image = '1503951914875-452162b0f3f1.jpg' if 'jenggot' in service_name or 'beard' in service_name else ('1590540179852-2110a54f813a.jpg' if 'keramas' in service_name or 'wash' in service_name else '1622296089863-eb7fc530daa8.jpg') %}
                             <label class="service-option service-photo-option">
                                 <input type="radio" name="service_id" value="{{ s.id }}" data-service-name="{{ s.name }}" data-service-price="{{ s.price }}" data-service-duration="{{ s.duration }}" {% if loop.first %}checked{% endif %}>
-                                <span class="service-photo-media"><img src="{{ url_for('static',filename='hero/images/' ~ service_image) }}" alt="" width="800" height="533" loading="lazy" decoding="async"><span class="service-photo-symbol" aria-hidden="true">{{ icon('droplet' if 'keramas' in service_name else 'scissors') }}</span></span>
+                                <span class="service-photo-media"><img src="{{ url_for('static',filename='hero/images/' ~ service_image) }}" alt="" width="800" height="533" loading="lazy" decoding="async"><span class="service-photo-symbol" aria-hidden="true">{{ customer_icon('beard' if 'jenggot' in service_name or 'beard' in service_name else ('wash' if 'keramas' in service_name or 'wash' in service_name else 'cut')) }}</span></span>
                                 <span class="service-photo-body"><strong>{{ s.name }}</strong><span class="muted">{{ icon('clock') }} {{ s.duration }} menit</span><span class="service-photo-price"><b>{{ s.price|rupiah }}</b><span class="service-photo-selected" aria-hidden="true">{{ icon('check') }} Dipilih</span></span></span>
                             </label>
                             {% else %}<p class="muted">Belum ada layanan aktif.</p>{% endfor %}
