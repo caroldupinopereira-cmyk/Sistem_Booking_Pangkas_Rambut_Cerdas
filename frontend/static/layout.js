@@ -51,12 +51,12 @@
     document.body.classList.add('admin-sidebar-ready');
     function render() {
         const expanded = mobile.matches ? mobileOpen : !collapsed;
-        document.body.classList.toggle('admin-sidebar-collapsed', collapsed);
+        document.body.classList.toggle('admin-sidebar-collapsed', !mobile.matches && collapsed);
         document.body.classList.toggle('admin-sidebar-mobile-open', mobile.matches && mobileOpen);
         toggle.setAttribute('aria-expanded', String(expanded));
         toggle.setAttribute('aria-label', expanded ? 'Tutup menu admin' : 'Buka menu admin');
         backdrop.hidden = !(mobile.matches && mobileOpen);
-        sidebar.inert = mobile.matches && !mobileOpen;
+        sidebar.inert = !expanded;
         if (main) main.inert = mobile.matches && mobileOpen;
         if (footer) footer.inert = mobile.matches && mobileOpen;
         if (mobile.matches && mobileOpen) {

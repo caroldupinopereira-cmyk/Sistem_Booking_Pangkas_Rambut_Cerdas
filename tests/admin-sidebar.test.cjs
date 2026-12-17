@@ -14,15 +14,24 @@ function setup(isMobile = false, preference = '0') {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/layout.js'), 'utf8'), {document, window: {matchMedia: () => media, addEventListener(name, callback) {windowEvents[name] = callback;}}, localStorage: {getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)}});
   return {document, documentEvents, windowEvents, toggle, close, link, backdrop, sidebar, main, footer, classes, storage, media};
 }
-test('desktop sidebar collapses and remembers preference without locking content', () => {
+test('desktop sidebar hides completely and remembers preference without locking content', () => {
   const f = setup();
   assert.equal(f.toggle.attrs['aria-expanded'], 'true');
+  assert.equal(f.sidebar.inert, false);
   f.toggle.events.click();
   assert.equal(f.classes.has('admin-sidebar-collapsed'), true);
   assert.equal(f.toggle.attrs['aria-expanded'], 'false');
+  assert.equal(f.sidebar.inert, true);
   assert.equal(f.storage.get('admin-sidebar-collapsed'), '1');
   assert.equal(f.main.inert, false);
-  assert.equal(setup(false, '1').toggle.attrs['aria-expanded'], 'false');
+  f.toggle.events.click();
+  assert.equal(f.classes.has('admin-sidebar-collapsed'), false);
+  assert.equal(f.toggle.attrs['aria-expanded'], 'true');
+  assert.equal(f.sidebar.inert, false);
+  assert.equal(f.storage.get('admin-sidebar-collapsed'), '0');
+  const restored = setup(false, '1');
+  assert.equal(restored.toggle.attrs['aria-expanded'], 'false');
+  assert.equal(restored.sidebar.inert, true);
 });
 test('mobile drawer opens and Escape restores focus and content access', () => {
   const f = setup(true);
