@@ -237,7 +237,7 @@ Ubah sumber tampilan di `frontend/` atau `components/`, lalu jalankan:
 
 Perintah ini memeriksa TypeScript, membangun hero melalui Vite, lalu menyalin aset yang diizinkan ke `public/static/`. Edit aset sumber, bukan salinan hasil build.
 
-Hero React digunakan pada beranda `/` dan halaman `/hero` melalui `components/ui/image-stream-hero.tsx`. Tailwind tanpa preflight dibatasi ke `#hero-root`. Sumber foto tercatat di `frontend/hero/images/sources.json` dan `frontend/static/hairstyles/sources.json`.
+Hero React digunakan pada beranda `/` dan halaman `/hero` melalui `components/ui/hero-3.tsx`. Tailwind tanpa preflight dibatasi ke `#hero-root`. Sumber foto tercatat di `frontend/hero/images/sources.json` dan `frontend/static/hairstyles/sources.json`.
 
 ### Komponen LoaderGrid
 
