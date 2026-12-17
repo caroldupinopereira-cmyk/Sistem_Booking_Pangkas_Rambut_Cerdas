@@ -316,13 +316,19 @@ def create_app(test_config=None):
 
     @app.context_processor
     def common():
-        with db() as c:
-            cfg = settings(c)
-            has_admin = bool(c.execute("SELECT 1 FROM admins").fetchone())
-            cust = None
-            cid = session.get("customer")
-            if cid:
-                cust = c.execute("SELECT * FROM customers WHERE id=?", (cid,)).fetchone()
+        public_data = getattr(g, "home_data", None)
+        cust = None
+        if public_data is not None:
+            cfg, has_admin, _ = public_data
+            if session.get("customer"):
+                with db() as c:
+                    cust = get_customer(c, session["customer"])
+        else:
+            with db() as c:
+                cfg = settings(c)
+                has_admin = bool(c.execute("SELECT 1 FROM admins").fetchone())
+                if session.get("customer"):
+                    cust = get_customer(c, session["customer"])
         return dict(
             asset_version=(ROOT / FRONTEND / STATIC / "style.css").stat().st_mtime_ns,
             script_version=(ROOT / FRONTEND / STATIC / "app.js").stat().st_mtime_ns,
@@ -353,13 +359,35 @@ def create_app(test_config=None):
         dt = parse(value)
         return f"{DAYS[dt.weekday()]}, {dt:%d/%m/%Y · %H:%M}"
 
+    # Only public display data is shared. Sessions, CSRF, customer data, and
+    # booking availability are still resolved separately for every request.
+    home_cache = {"expires": 0.0, "day": "", "data": None}
+    home_cache_lock = threading.Lock()
+
+    def home_data():
+        today = now().date().isoformat()
+        cache_enabled = os.environ.get("VERCEL") == "1" and not app.testing
+        with home_cache_lock:
+            if cache_enabled and home_cache["day"] == today and time.monotonic() < home_cache["expires"]:
+                return home_cache["data"]
+            with db() as c:
+                rows = c.execute(
+                    "SELECT key,value,EXISTS(SELECT 1 FROM admins) AS has_admin FROM settings"
+                ).fetchall()
+                cfg = {row["key"]: row["value"] for row in rows}
+                has_admin = bool(rows[0]["has_admin"]) if rows else bool(c.execute("SELECT 1 FROM admins").fetchone())
+                promos = c.execute(
+                    "SELECT * FROM promos WHERE active=1 AND date>=? ORDER BY date LIMIT 3", (today,)
+                ).fetchall()
+            data = (cfg, has_admin, promos)
+            if cache_enabled:
+                home_cache.update(expires=time.monotonic() + 15, day=today, data=data)
+            return data
+
     @app.route("/")
     def home():
-        with db() as c:
-            promos = c.execute(
-                "SELECT * FROM promos WHERE active=1 AND date>=? ORDER BY date LIMIT 3",
-                (now().date().isoformat(),),
-            ).fetchall()
+        g.home_data = home_data()
+        _, _, promos = g.home_data
         return render_template("home.html", promos=promos, hero_images=hero_images())
 
     def hero_images():

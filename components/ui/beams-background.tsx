@@ -51,7 +51,8 @@ export function BeamsBackground({ className, intensity = "strong" }: BeamsBackgr
     }
 
     function animate(time: number) {
-      draw(time);
+      // Soft beams do not need a full-resolution redraw at 60+ FPS.
+      if (!previous || time - previous >= 1000 / 30) draw(time);
       if (visible && !reducedMotion) frame = requestAnimationFrame(animate);
     }
 
@@ -60,7 +61,7 @@ export function BeamsBackground({ className, intensity = "strong" }: BeamsBackgr
       const bounds = canvas.getBoundingClientRect();
       width = bounds.width;
       height = bounds.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 0.5;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);

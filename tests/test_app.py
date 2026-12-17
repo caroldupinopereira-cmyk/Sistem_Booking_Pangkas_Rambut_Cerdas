@@ -1033,6 +1033,31 @@ class BookingTests(unittest.TestCase):
         self.assertIn("Foto sebagai referensi gaya", page)
         self.assertIn('id="booking"', page)
 
+    def test_home_public_cache_reuses_reads_without_sharing_sessions(self):
+        # Enable hosted display caching after app creation; all reads still use
+        # this test's temporary database, never production credentials.
+        self.app.config["TESTING"] = False
+        self.app.config["DEMO_MODE"] = True
+        second = self.app.test_client()
+        with self.client.session_transaction() as first_session:
+            first_session["csrf"] = "first-visitor-csrf"
+        with second.session_transaction() as second_session:
+            second_session["csrf"] = "second-visitor-csrf"
+        with patch.dict("os.environ", {"VERCEL": "1"}), patch("backend.web.connect", wraps=connect) as opened:
+            first_page = self.client.get("/")
+            self.assertEqual(first_page.status_code, 200)
+            self.assertEqual(opened.call_count, 1)
+            opened.reset_mock()
+            self.assertEqual(second.get("/").status_code, 200)
+            self.assertEqual(opened.call_count, 0)
+            with self.client.session_transaction() as first_session:
+                first_csrf = first_session["csrf"]
+            with second.session_transaction() as second_session:
+                self.assertNotEqual(first_csrf, second_session["csrf"])
+            with patch("backend.web.time.monotonic", return_value=float("inf")):
+                self.assertEqual(second.get("/").status_code, 200)
+            self.assertEqual(opened.call_count, 1)
+
     def test_home_shows_stream_hero_and_keeps_services(self):
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="hero-root"', page)
