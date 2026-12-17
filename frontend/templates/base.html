@@ -29,10 +29,13 @@
         {% endmacro %}
         <div class="site-header" data-site-header>
         <header class="topbar">
+            <div class="site-brand-group">
+            {% if request.path.startswith('/admin') %}<button type="button" class="admin-sidebar-toggle" data-sidebar-toggle aria-controls="admin-sidebar" aria-expanded="true" aria-label="Tutup menu admin" title="Buka/tutup menu admin" hidden><span class="sidebar-open-icon">{{ icon('menu') }}</span><span class="sidebar-fold-icon">{{ icon('panel-close') }}</span></button>{% endif %}
             <a class="brand" href="{{ url_for('home') }}" aria-label="{{ shop.shop_name }} — Beranda">
                 <img class="brand-logo" src="{{ url_for('static', filename='logo-barbershop.png') }}" alt="BarberShop" width="1178" height="422">
                 <span class="brand-name">{{ shop.shop_name }}<small>BOOKING & GROOMING</small></span>
             </a>
+            </div>
             <nav>
                 {% if not request.path.startswith("/admin") %}<a href="{{ url_for('hero') }}">Jelajahi</a>{% endif %}
                 {% if request.path.startswith('/admin') %}
@@ -63,13 +66,15 @@
         </div>
         {% if request.path.startswith("/admin") %}
             <div class="admin-layout">
-                <aside class="sidebar">
+                <div class="admin-sidebar-backdrop" data-sidebar-backdrop hidden></div>
+                <aside class="sidebar" id="admin-sidebar" aria-label="Menu administrasi" tabindex="-1">
+                    <button type="button" class="sidebar-mobile-close" data-sidebar-close>Tutup menu <span aria-hidden="true">×</span></button>
                     <div class="admin-workspace-label"><span>{{ icon('scissors') }}</span><div>Ruang kerja<small>ADMINISTRASI BARBERSHOP</small></div></div>
                     <span class="admin-nav-caption">MENU UTAMA</span>
                     {% for endpoint,label,icon_name in [('dashboard','Jadwal pelanggan','calendar'),('walkin','Tambah walk-in','plus'),('payments','Pembayaran demo','qrcode'),('reports','Laporan & QR','qrcode'),('analytics','Analisis & promo','chart'),('messages','Pesan Email','mail'),('admin_settings','Pengaturan','settings')] %}
                         <a class="{% if request.endpoint==endpoint %}active{% endif %}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}
-                           href="{{ url_for(endpoint) }}">
-                            <span>{{ icon(icon_name) }}</span>{{ label }}</a>
+                           href="{{ url_for(endpoint) }}" aria-label="{{ label }}" title="{{ label }}">
+                            <span>{{ icon(icon_name) }}</span><span class="sidebar-link-label">{{ label }}</span></a>
                     {% endfor %}
                     <div class="sidebar-note">
                         <strong class="admin-sidebar-shop">{{ shop.shop_name }}</strong>
