@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { LazyMotion, domAnimation, m as motion, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { BeamsBackground } from "@/components/ui/beams-background";
 interface AnimatedMarqueeHeroProps {
@@ -22,7 +22,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
     show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 20 } },
   };
   return (
-    <section className={cn("marquee-hero relative w-full overflow-hidden text-center", className)}>
+    <LazyMotion features={domAnimation} strict><section className={cn("marquee-hero relative w-full overflow-hidden text-center", className)}>
       <BeamsBackground intensity="strong" />
       <motion.div className="marquee-copy relative z-10 flex flex-col items-center"
         initial={reducedMotion ? false : "hidden"} animate="show"
@@ -43,13 +43,13 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
             <div className="marquee-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
               {images.map((src, index) => (
                 <div className="marquee-card" key={`${index}-${src}`} style={{ rotate: `${index % 2 === 0 ? -2 : 5}deg` }}>
-                  <img src={src} alt={copy === 1 ? "" : imageAlts[index] || `Referensi barbershop ${index + 1}`} decoding="async" />
+                  <img src={src} alt={copy === 1 ? "" : imageAlts[index] || `Referensi barbershop ${index + 1}`} decoding="async" loading="lazy" width={204} height={272} />
                 </div>
               ))}
             </div>
           ))}
         </motion.div>
       </div>
-    </section>
+    </section></LazyMotion>
   );
 };

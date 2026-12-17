@@ -246,7 +246,7 @@ Struktur shadcn sudah dikonfigurasi lewat `components.json`, dengan komponen pad
 - Komponen: `components/ui/loader-grid.tsx`; contoh pemakaian: `components/ui/demo.tsx`.
 - Animasi dan gaya komponen: `components/ui/loader-grid.css`. Gaya Tailwind utama tetap berada di `frontend/hero/hero.css`; gaya halaman Flask di `frontend/static/style.css`.
 - Entry `frontend/loading/main.tsx` menghasilkan `hero/loader.js` dan `hero/loader.css`. Komponen React tersedia untuk dipakai ulang. Layar proses Flask memakai markup dan CSS animasi yang sama secara langsung, tanpa menunggu unduhan runtime React atau menunda navigasi.
-- Loader ditampilkan sebagai layar tunggu saat masuk, keluar, menghubungkan Google, dan menyimpan formulir. Indikator hilang ketika halaman tujuan terbuka atau halaman dipulihkan lewat tombol Kembali. Pemilihan tanggal dan pengambilan slot tidak memakai layar tunggu ini.
+- `frontend/static/loading.js` menampilkan layar tunggu untuk navigasi internal, masuk, keluar, Google, serta pengiriman formulir POST/GET yang valid. Tidak ada jeda buatan sebelum navigasi. Tombol Kembali memulihkan halaman tanpa layar tunggu. Pengambilan slot dan aksi notifikasi memakai LoaderGrid kecil di area terkait; pembaruan otomatis di latar tidak menutupi halaman.
 - Loader tidak memerlukan props, state, provider, ikon, atau gambar tambahan. Ukurannya mengikuti `em`, mendukung pengurangan gerakan, dan didampingi teks status yang dapat dibaca pembaca layar.
 
 ```tsx

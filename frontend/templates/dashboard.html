@@ -120,7 +120,7 @@
         </div>
         {% if mail_mode == 'demo' %}<div class="notice">Email admin masih dalam mode simulasi. Aktifkan MAIL_MODE=smtp dan konfigurasi SMTP di Vercel untuk pengiriman sungguhan. Notifikasi dashboard dan perangkat tetap dapat digunakan.</div>{% endif %}
         <p class="help" data-notifications-status>Pembaruan otomatis setiap 30 detik saat halaman aktif, untuk semua tanggal booking.</p>
-        <div data-notifications-list data-latest-id="{{ notification_data.latest_id }}">
+        <div data-notifications-list data-latest-id="{{ notification_data.latest_id }}" data-unread="{{ notification_data.unread }}">
             {% for n in notification_data['items'] %}
             <a class="notification-item {{ 'is-unread' if not n.read_at else '' }}" href="{{ url_for('booking_detail',token=n.token) }}"><strong>{{ n.title }}</strong><span>{{ n.body }}</span><small>{{ n.created|when }} WIB</small></a>
             {% else %}<p class="muted">Belum ada notifikasi. Booking baru, perubahan, dan pembatalan pelanggan akan muncul di sini.</p>{% endfor %}

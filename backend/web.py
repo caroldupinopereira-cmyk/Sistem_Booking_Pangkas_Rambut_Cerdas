@@ -161,7 +161,7 @@ def create_app(test_config=None):
     app.config["DEMO_MODE"] = str(app.config["DEMO_MODE"]).strip().lower() in {"1", "true", "yes", "on"}
 
     def db():
-        if request.method == "GET" and request.path.startswith("/admin"):
+        if request.method == "GET" and (request.path.startswith("/admin") or request.endpoint in {"dasbor", "booking_detail", "masuk", "daftar", "available", "customer_notifications"}):
             if "admin_read_connection" not in g:
                 g.admin_read_connection = connect(app.config["DATABASE"])
             return nullcontext(g.admin_read_connection)
@@ -206,6 +206,9 @@ def create_app(test_config=None):
         cid = session.get("customer")
         if not cid:
             return None
+        cached = getattr(g, "verified_customer", None)
+        if request.method == "GET" and cached is not None and cached["id"] == cid:
+            return cached
         if conn is not None:
             return get_customer(conn, cid)
         with db() as c:
@@ -263,6 +266,8 @@ def create_app(test_config=None):
             if (app.config["DEMO_MODE"] and (not is_demo or session.get("demo_identity") != cust["email"])) or (not app.config["DEMO_MODE"] and is_demo):
                 session.pop("customer", None)
                 session.pop("demo_identity", None)
+            elif cust:
+                g.verified_customer = cust
         if session.get("admin"):
             with db() as c:
                 account = c.execute("SELECT password FROM admins WHERE email=?", (session["admin"],)).fetchone()
@@ -335,16 +340,17 @@ def create_app(test_config=None):
             cfg, has_admin, _ = public_data
             if session.get("customer"):
                 with db() as c:
-                    cust = get_customer(c, session["customer"])
+                    cust = current_customer(c)
         else:
             with db() as c:
                 cfg = settings(c)
                 has_admin = bool(getattr(g, "verified_admin", False)) or bool(c.execute("SELECT 1 FROM admins").fetchone())
                 if session.get("customer"):
-                    cust = get_customer(c, session["customer"])
+                    cust = current_customer(c)
         return dict(
             asset_version=(ROOT / FRONTEND / STATIC / "style.css").stat().st_mtime_ns,
             script_version=(ROOT / FRONTEND / STATIC / "app.js").stat().st_mtime_ns,
+            loading_version=(ROOT / FRONTEND / STATIC / "loading.js").stat().st_mtime_ns,
             hero_version=hero_version,
             admin_asset_version=(ROOT / FRONTEND / STATIC / "admin.css").stat().st_mtime_ns,
             shop=cfg,
@@ -723,7 +729,7 @@ def create_app(test_config=None):
     @customer_only
     def dasbor():
         with db() as c:
-            cust = get_customer(c, session["customer"])
+            cust = current_customer(c)
             if not cust:
                 session.clear()
                 return redirect(url_for("masuk"))

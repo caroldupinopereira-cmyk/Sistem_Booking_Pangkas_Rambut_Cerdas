@@ -1,5 +1,23 @@
 'use strict';
 
+function buttonBusy(button, busy) {
+    button.classList.toggle('operation-busy', busy);
+    if (busy) {
+        button.setAttribute('aria-busy', 'true');
+        if (!button.querySelector('[data-button-loader]')) {
+            const loader = document.createElement('span');
+            loader.className = 'loader-grid';
+            loader.setAttribute('aria-hidden', 'true');
+            loader.setAttribute('data-button-loader', '');
+            loader.innerHTML = '<span class="beforeEl"></span><span class="afterEl"></span>';
+            button.prepend(loader);
+        }
+    } else {
+        button.removeAttribute('aria-busy');
+        button.querySelector('[data-button-loader]')?.remove();
+    }
+}
+
 document.querySelectorAll('[data-flash-message]').forEach(message => {
     const duration = message.classList.contains('error') ? 8000 : 5000;
     window.setTimeout(() => {
@@ -14,6 +32,7 @@ document.querySelectorAll('.slot-form').forEach(form => {
         submit = form.querySelector('.booking-submit'),
         date = form.querySelector('[name=date]');
     let revision = 0;
+    let slotController;
     const toDateString = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     if (date) {
         const max = new Date(date.min + 'T00:00:00');
@@ -22,11 +41,14 @@ document.querySelectorAll('.slot-form').forEach(form => {
     }
     async function load() {
         const current = ++revision;
+        slotController?.abort();
+        list.removeAttribute('aria-busy');
         start.value = '';
         submit.disabled = true;
         list.replaceChildren();
         const msg = document.createElement('p');
         msg.className = 'muted';
+        msg.setAttribute('role', 'status');
         msg.textContent = 'Memeriksa jadwal…';
         list.append(msg);
         const query = new URLSearchParams({
@@ -44,13 +66,22 @@ document.querySelectorAll('.slot-form').forEach(form => {
             query.set('barber', barber.value);
         }
         try {
-            const response = await fetch('/api/slots?' + query.toString(), {
-                cache: 'no-store',
-                signal: AbortSignal.timeout(25000),
-                headers: {
-                    Accept: 'application/json'
-                }
-            });
+            slotController = new AbortController();
+            const controller = slotController;
+            const timeout = setTimeout(() => controller.abort(), 25000);
+            list.setAttribute('aria-busy', 'true');
+            msg.classList.add('slot-loading');
+            const loader = document.createElement('span');
+            loader.className = 'loader-grid';
+            loader.setAttribute('aria-hidden', 'true');
+            loader.innerHTML = '<span class="beforeEl"></span><span class="afterEl"></span>';
+            msg.prepend(loader);
+            let response;
+            try {
+                response = await fetch('/api/slots?' + query.toString(), {
+                    cache: 'no-store', signal: controller.signal, headers: { Accept: 'application/json' }
+                });
+            } finally { clearTimeout(timeout); }
             if (!response.headers.get('content-type')?.includes('application/json')) {
                 throw new Error('Jadwal gagal dimuat dari server. Muat ulang halaman atau coba lagi sebentar.');
             }
@@ -88,7 +119,7 @@ document.querySelectorAll('.slot-form').forEach(form => {
         } catch (error) {
             if (current !== revision) return;
             list.replaceChildren();
-            msg.textContent = error.name === 'TimeoutError'
+            msg.textContent = error.name === 'TimeoutError' || error.name === 'AbortError'
                 ? 'Memuat jadwal terlalu lama. Coba lagi atau pilih tanggal lain.'
                 : (error.message || 'Koneksi gagal. Ubah tanggal untuk mencoba lagi.');
             const retry = document.createElement('button');
@@ -98,6 +129,11 @@ document.querySelectorAll('.slot-form').forEach(form => {
             retry.addEventListener('click', load);
             list.append(retry);
             list.append(msg);
+        } finally {
+            if (current === revision) {
+                list.removeAttribute('aria-busy');
+                msg.classList.remove('slot-loading');
+            }
         }
     }
     form.querySelectorAll('[name=service_id],[name=barber_id],[name=date]').forEach(el => el.addEventListener('change', load));
@@ -184,12 +220,15 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
     }
     read?.addEventListener('click', async () => {
         read.disabled = true;
+        buttonBusy(read, true);
         try {await post('/admin/notifications/read',{through_id:latest});await refresh();}
         catch(error){if(status)status.textContent=error.message;read.disabled=false;}
+        finally {buttonBusy(read, false);}
     });
     const supported = window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     document.querySelector('[data-push-enable]')?.addEventListener('click', async event => {
         const button=event.currentTarget;button.disabled=true;
+        buttonBusy(button, true);
         try {
             if (!supported) throw new Error('Browser belum mendukung push. Di iPhone/iPad, tambahkan ke Layar Utama dan buka aplikasi dari sana.');
             if (await Notification.requestPermission() !== 'granted') throw new Error('Izin belum diberikan. Atur izin notifikasi website pada browser jika ingin mengaktifkannya.');
@@ -202,10 +241,11 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
             await post('/admin/notifications/subscribe',{subscription:JSON.stringify(subscription.toJSON())});
             pushStatus.textContent='Notifikasi perangkat aktif. Booking pelanggan berikutnya akan mengirim pemberitahuan ke perangkat ini.';
         } catch(error) {pushStatus.textContent=error.message;}
-        finally {button.disabled=false;}
+        finally {button.disabled=false;buttonBusy(button, false);}
     });
     document.querySelector('[data-push-disable]')?.addEventListener('click',async event=>{
         const button=event.currentTarget;button.disabled=true;
+        buttonBusy(button, true);
         try {
             if(!supported)throw new Error('Push tidak tersedia pada browser ini.');
             const registration=await navigator.serviceWorker.getRegistration('/');
@@ -213,11 +253,18 @@ document.querySelectorAll('[data-copy-link]').forEach(button => button.addEventL
             if(subscription){await post('/admin/notifications/unsubscribe',{endpoint:subscription.endpoint});await subscription.unsubscribe();}
             pushStatus.textContent='Notifikasi perangkat ini dinonaktifkan.';
         }catch(error){pushStatus.textContent=error.message;}
-        finally{button.disabled=false;}
+        finally{button.disabled=false;buttonBusy(button, false);}
     });
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
     setInterval(refresh,30000);
-    refresh();
+    // Dashboard already contains a current inbox. Avoid competing with its
+    // initial assets and slot requests, particularly on mobile connections.
+    if (list) {
+        const unread = Number(list.dataset.unread || 0);
+        badge.hidden = !unread;
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        bell.setAttribute('aria-label', `${unread} notifikasi admin belum dibaca`);
+    } else setTimeout(refresh, 4000);
 })();
 
 (() => {
@@ -337,71 +384,3 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
     form.addEventListener('change', updatePreview);
     updatePreview();
 });
-
-// Show a processing screen only for real submissions/navigation, never slot fetches.
-(() => {
-    const overlay = document.querySelector('[data-process-overlay]');
-    if (!overlay) return;
-    const message = overlay.querySelector('[data-process-message]');
-    let pending = false;
-    function showProcessing(text) {
-        if (pending) return false;
-        pending = true;
-        message.textContent = text;
-        overlay.hidden = false;
-        document.body.setAttribute('aria-busy', 'true');
-        return true;
-    }
-    document.addEventListener('submit', event => {
-        const form = event.target;
-        if (event.defaultPrevented || form.method.toLowerCase() !== 'post' ||
-            (form.target && form.target !== '_self')) return;
-        const action = new URL(form.action, location.href);
-        if (action.origin !== location.origin) return;
-        const text = ['/masuk','/login','/demo/masuk'].includes(action.pathname) ? 'Sedang masuk…'
-            : ['/keluar','/logout'].includes(action.pathname) ? 'Sedang keluar…'
-            : action.pathname === '/daftar' ? 'Memproses pendaftaran…'
-            : action.pathname === '/verifikasi' ? 'Memverifikasi akun…'
-            : 'Menyimpan perubahan…';
-        if (!showProcessing(text)) event.preventDefault();
-    });
-    document.addEventListener('click', event => {
-        const link = event.target.closest('a');
-        if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-            event.shiftKey || event.altKey || link.hasAttribute('download') ||
-            (link.target && link.target !== '_self')) return;
-        const target = new URL(link.href, location.href);
-        if (target.origin !== location.origin ||
-            (target.pathname === location.pathname && target.search === location.search)) return;
-        if (document.body.classList.contains('admin-body') && target.pathname.startsWith('/admin')) {
-            document.body.classList.add('admin-navigating');
-            document.body.setAttribute('aria-busy', 'true');
-            document.querySelectorAll('.sidebar a.is-loading').forEach(item => item.classList.remove('is-loading'));
-            link.classList.add('is-loading');
-            const status = document.querySelector('[data-admin-navigation-status]');
-            if (status) status.textContent = `Membuka ${link.textContent.trim()}…`;
-            return;
-        }
-        const labels = {
-            '/masuk': 'Membuka halaman masuk…',
-            '/daftar': 'Membuka pendaftaran akun…',
-            '/login': 'Membuka login admin…',
-            '/book': 'Menyiapkan halaman booking…',
-            '/dasbor': 'Membuka dasbor…',
-            '/verifikasi': 'Membuka verifikasi akun…',
-            '/auth/google': 'Menghubungkan ke Google…',
-        };
-        if (!labels[target.pathname]) return;
-        // Animate existing CSS immediately; navigation starts in the same event.
-        if (!showProcessing(labels[target.pathname])) event.preventDefault();
-    });
-    window.addEventListener('pageshow', () => {
-        pending = false;
-        overlay.hidden = true;
-        document.body.removeAttribute('aria-busy');
-        document.body.classList.remove('admin-navigating');
-        document.querySelectorAll('.sidebar a.is-loading').forEach(item => item.classList.remove('is-loading'));
-        const status = document.querySelector('[data-admin-navigation-status]');
-        if (status) status.textContent = '';
-    });
-})();

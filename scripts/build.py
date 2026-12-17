@@ -9,7 +9,7 @@ def main():
     copytree(ROOT / FRONTEND / "hero" / "images", ROOT / FRONTEND / STATIC / "hero" / "images", dirs_exist_ok=True)
     target = ROOT / PUBLIC / STATIC
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("style.css", "admin.css", "app.js", "admin-icon.svg", "logo-barbershop.png"):
+    for name in ("style.css", "admin.css", "app.js", "loading.js", "admin-icon.svg", "logo-barbershop.png"):
         copyfile(ROOT / FRONTEND / STATIC / name, target / name)
     copytree(ROOT / FRONTEND / STATIC / "hero", target / "hero", dirs_exist_ok=True)
     copytree(ROOT / FRONTEND / STATIC / "hairstyles", target / "hairstyles", dirs_exist_ok=True)

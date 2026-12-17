@@ -52,7 +52,7 @@ export function BeamsBackground({ className, intensity = "strong" }: BeamsBackgr
 
     function animate(time: number) {
       // Soft beams do not need a full-resolution redraw at 60+ FPS.
-      if (!previous || time - previous >= 1000 / 30) draw(time);
+      if (!previous || time - previous >= 1000 / (width < 640 ? 20 : 30)) draw(time);
       if (visible && !reducedMotion) frame = requestAnimationFrame(animate);
     }
 

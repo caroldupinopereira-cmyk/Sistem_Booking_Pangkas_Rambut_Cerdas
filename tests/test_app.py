@@ -395,6 +395,23 @@ class BookingTests(unittest.TestCase):
             db.execute("UPDATE admins SET password='rotated-password'")
         self.assertEqual(self.client.get("/admin/settings").status_code, 302)
 
+    def test_customer_dashboard_reuses_connection_and_identity_read(self):
+        from backend import web
+        with connect(self.path) as db:
+            customer_id = db.execute(
+                "INSERT INTO customers(email,name,email_verified,created) VALUES (?,?,1,?)",
+                ("mobile@example.com", "Pelanggan mobile", stamp(BASE)),
+            ).lastrowid
+        with self.client.session_transaction() as customer_session:
+            customer_session["customer"] = customer_id
+        original_connect, original_customer = web.connect, web.get_customer
+        with patch("backend.web.connect", wraps=original_connect) as opened, patch("backend.web.get_customer", wraps=original_customer) as fetched:
+            response = self.client.get("/dasbor")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(opened.call_count, 1)
+            self.assertEqual(fetched.call_count, 1)
+            self.assertIn("loading.js", response.get_data(as_text=True))
+
     def test_ready_analytics_queries_do_not_grow_with_barbers_and_days(self):
         with connect(self.path) as db:
             db.execute("UPDATE settings SET value='2026-09-01T00:00:00' WHERE key='tracking_started'")
