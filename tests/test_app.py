@@ -232,6 +232,32 @@ class BookingTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"/booking/{token}/scan").location, f"/booking/{token}")
         self.assertEqual(self.row(token)["status"], "scheduled")
 
+    def test_payment_demo_qr_requires_admin_and_never_marks_booking_paid(self):
+        import qrcode
+        token = self.make()
+        before = self.row(token)
+        self.assertEqual(self.client.get("/admin/payments").location, "/login")
+        self.assertEqual(self.client.get("/admin/payments/qr.svg").location, "/login")
+        self.login()
+        page = self.client.get("/admin/payments").get_data(as_text=True)
+        self.assertIn("TIDAK UNTUK PEMBAYARAN NYATA", page)
+        self.assertIn("bukan QRIS", page)
+        with patch("qrcode.make", wraps=qrcode.make) as rendered:
+            response = self.client.get("/admin/payments/qr.svg")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.mimetype, "image/svg+xml")
+            self.assertTrue(rendered.call_args.args[0].endswith("/pembayaran-demo"))
+            self.assertIn("no-store", response.headers["Cache-Control"])
+            response.close()
+        guest = self.app.test_client()
+        result = guest.get("/pembayaran-demo")
+        self.assertEqual(result.status_code, 200)
+        self.assertIn("Ini hanya simulasi", result.get_data(as_text=True))
+        self.assertEqual(self.row(token)["paid"], before["paid"])
+        self.assertEqual(self.row(token)["status"], before["status"])
+        with guest.session_transaction() as guest_session:
+            self.assertNotIn("admin", guest_session)
+
     def test_excel_report_is_private_filtered_and_preserves_literal_text(self):
         from io import BytesIO
         from openpyxl import load_workbook
@@ -455,6 +481,7 @@ class BookingTests(unittest.TestCase):
             "/admin/messages",
             "/admin/analytics",
             "/admin/reports",
+            "/admin/payments",
             "/booking/" + a,
         ]:
             with self.subTest(url=url):

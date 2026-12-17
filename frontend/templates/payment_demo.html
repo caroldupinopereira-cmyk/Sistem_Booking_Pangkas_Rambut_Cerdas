@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Simulasi pembayaran{% endblock %}
+{% block content %}
+<section class="payment-demo-result" aria-labelledby="payment-demo-title">
+    <span class="payment-demo-result-icon">{{ icon('qrcode') }}</span>
+    <span class="payment-demo-label">DEMO — TIDAK UNTUK PEMBAYARAN NYATA</span>
+    <h1 id="payment-demo-title">QR berhasil dibuka.<br>Ini hanya simulasi.</h1>
+    <p>Kamu sedang mencoba QR pembayaran demo <strong>{{ shop.shop_name }}</strong>. Tidak ada uang yang dikirim, saldo dipotong, atau pembayaran yang dicatat.</p>
+    <div class="payment-demo-result-note">QR ini bukan QRIS aktif. Untuk pembayaran layanan sungguhan, hubungi petugas kasir.</div>
+    <a class="btn primary" href="{{ url_for('home') }}">Kembali ke beranda {{ icon('arrow-right') }}</a>
+</section>
+{% endblock %}

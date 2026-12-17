@@ -54,6 +54,7 @@
         <section class="panel admin-actions">
             <span class="eyebrow">TINDAKAN ADMIN</span>
             <h2>Catat pelayanan</h2>
+            <p><a class="btn outline" href="{{ url_for('payments') }}">{{ icon('qrcode') }} Tampilkan QR pembayaran demo</a></p>
             <div class="action-row">
                 {% for action,label in [('arrived','Tandai hadir'),('serving','Mulai pelayanan'),('completed','Selesaikan & catat pembayaran'),('no_show','Tandai no-show')] %}
                     {% if (b.status=="scheduled" and action in ["arrived","no_show"]) or (b.status=="arrived" and action=="serving") or (b.status=="serving" and action=="completed") %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}QR pembayaran demo{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PEMBAYARAN SEMENTARA</span><h1>Coba alur bayar lewat QR.</h1><p class="muted">Tampilkan QR ini untuk demonstrasi pembayaran di kasir.</p></div><span class="payment-demo-label">SIMULASI</span></div>
+<div class="payment-demo-layout">
+    <section class="panel payment-demo-card" aria-labelledby="payment-qr-title">
+        <div class="payment-demo-brand">{{ icon('scissors') }} {{ shop.shop_name }}</div>
+        <span class="payment-demo-label">DEMO — TIDAK UNTUK PEMBAYARAN NYATA</span>
+        <h2 id="payment-qr-title">Pindai untuk mencoba</h2>
+        <div class="payment-demo-qr"><img src="{{ url_for('payment_demo_qr') }}" alt="QR simulasi pembayaran, bukan QRIS pembayaran nyata" width="240" height="240"></div>
+        <p>QR ini membuka halaman simulasi.<br>Tidak ada uang yang dikirim atau ditagih.</p>
+        <a class="btn outline" href="{{ url_for('payment_demo_qr') }}" download="qr-pembayaran-DEMO.svg">{{ icon('qrcode') }} Unduh QR demo</a>
+        <a class="payment-demo-preview" href="{{ url_for('payment_demo') }}" target="_blank" rel="noopener">Lihat halaman hasil scan {{ icon('arrow-right') }}</a>
+    </section>
+    <section class="panel payment-demo-guide"><span class="eyebrow">CARA MENCOBA</span><h2>Siap untuk presentasi.</h2><ol><li><strong>Tampilkan QR</strong><p>Buka halaman ini pada perangkat admin atau unduh QR untuk kebutuhan demonstrasi.</p></li><li><strong>Pindai dengan kamera HP</strong><p>Buka tautan yang terdeteksi kamera. QR ini bukan QRIS dan tidak diproses sebagai pembayaran oleh aplikasi bank atau dompet digital.</p></li><li><strong>Lihat halaman simulasi</strong><p>Halaman hasil scan menegaskan bahwa tidak ada transaksi. Status booking dan jumlah pembayaran tetap sama.</p></li></ol><div class="notice"><b>Pencatatan pembayaran tetap manual.</b> Setelah menerima pembayaran sungguhan melalui cara yang disepakati, admin mencatat nominal pada detail booking saat menyelesaikan pelayanan.</div><a class="btn primary" href="{{ url_for('dashboard') }}">Buka jadwal pelanggan {{ icon('arrow-right') }}</a></section>
+</div>
+{% endblock %}

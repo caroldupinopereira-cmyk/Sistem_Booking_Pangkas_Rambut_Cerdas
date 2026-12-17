@@ -482,6 +482,20 @@ def create_app(test_config=None):
     def shop_qr():
         return qr_response(str(app.config["PUBLIC_BASE_URL"]).rstrip("/") + url_for("book"))
 
+    @app.route("/pembayaran-demo")
+    def payment_demo():
+        return render_template("payment_demo.html")
+
+    @app.route("/admin/payments")
+    @admin_only
+    def payments():
+        return render_template("payments.html")
+
+    @app.route("/admin/payments/qr.svg")
+    @admin_only
+    def payment_demo_qr():
+        return qr_response(str(app.config["PUBLIC_BASE_URL"]).rstrip("/") + url_for("payment_demo"))
+
     @app.route("/booking/<token>/qr.svg")
     def booking_qr(token):
         with db() as c:

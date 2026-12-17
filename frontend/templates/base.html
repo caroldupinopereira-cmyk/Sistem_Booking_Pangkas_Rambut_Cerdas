@@ -66,7 +66,7 @@
                 <aside class="sidebar">
                     <div class="admin-workspace-label"><span>{{ icon('scissors') }}</span><div>Ruang kerja<small>ADMINISTRASI BARBERSHOP</small></div></div>
                     <span class="admin-nav-caption">MENU UTAMA</span>
-                    {% for endpoint,label,icon_name in [('dashboard','Jadwal pelanggan','calendar'),('walkin','Tambah walk-in','plus'),('reports','Laporan & QR','qrcode'),('analytics','Analisis & promo','chart'),('messages','Pesan Email','mail'),('admin_settings','Pengaturan','settings')] %}
+                    {% for endpoint,label,icon_name in [('dashboard','Jadwal pelanggan','calendar'),('walkin','Tambah walk-in','plus'),('payments','Pembayaran demo','qrcode'),('reports','Laporan & QR','qrcode'),('analytics','Analisis & promo','chart'),('messages','Pesan Email','mail'),('admin_settings','Pengaturan','settings')] %}
                         <a class="{% if request.endpoint==endpoint %}active{% endif %}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}
                            href="{{ url_for(endpoint) }}">
                             <span>{{ icon(icon_name) }}</span>{{ label }}</a>

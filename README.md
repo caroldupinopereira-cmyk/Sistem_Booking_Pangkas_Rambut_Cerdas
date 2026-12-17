@@ -293,3 +293,7 @@ Untuk penggunaan rutin, siapkan backup dan uji pemulihan database. Jika database
 - Bukti booking menampilkan QR pribadi. Admin memindainya melalui kamera HP, masuk bila diperlukan, kemudian kembali ke detail booking. Pemindaian tidak otomatis menandai hadir; admin tetap mengonfirmasi tindakan.
 - QR dibuat oleh server aplikasi, tanpa layanan QR eksternal. Tujuan tautan mengikuti `PUBLIC_BASE_URL`; pastikan nilainya sesuai alamat website. QR pribadi memiliki akses yang sama dengan tautan booking dan tidak boleh dipublikasikan.
 - Excel berisi tab **Ringkasan** dan **Detail booking**: status kunjungan, layanan, kapster bertugas, harga yang tersimpan, serta pembayaran tercatat. Total pembayaran hanya menjumlahkan layanan selesai dalam periode jadwal, bukan laporan arus kas berdasarkan tanggal pembayaran. Teks pelanggan diekspor sebagai teks, bukan formula. Berkas hanya dapat diunduh admin, dibuat di memori, dan tidak disimpan di direktori publik.
+
+### QR pembayaran demo
+
+Menu **Admin → Pembayaran demo** menyediakan QR simulasi, berlabel **DEMO — tidak untuk pembayaran nyata**. QR membuka halaman `/pembayaran-demo` yang menjelaskan bahwa tidak ada transaksi. QR ini bukan QRIS aktif, tidak terhubung ke bank/dompet digital, dan tidak mengubah nominal atau status booking. Pencatatan pembayaran tetap melalui tindakan admin pada detail booking setelah pembayaran sungguhan diverifikasi. Label simulasi tetap tampil meskipun `DEMO_MODE` dimatikan.
