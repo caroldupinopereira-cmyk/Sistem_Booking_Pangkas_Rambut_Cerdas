@@ -1,4 +1,5 @@
 from functools import wraps
+from contextlib import nullcontext
 from datetime import timedelta
 import os, secrets, threading, time, logging, hmac, hashlib, json
 from urllib import request as urlreq, parse as urlparse, error as urlerror
@@ -160,7 +161,17 @@ def create_app(test_config=None):
     app.config["DEMO_MODE"] = str(app.config["DEMO_MODE"]).strip().lower() in {"1", "true", "yes", "on"}
 
     def db():
+        if request.method == "GET" and request.path.startswith("/admin"):
+            if "admin_read_connection" not in g:
+                g.admin_read_connection = connect(app.config["DATABASE"])
+            return nullcontext(g.admin_read_connection)
         return connect(app.config["DATABASE"])
+
+    @app.teardown_request
+    def close_admin_reads(error=None):
+        connection = g.pop("admin_read_connection", None)
+        if connection is not None:
+            connection.close()
 
     def admin_only(f):
         @wraps(f)
@@ -259,6 +270,8 @@ def create_app(test_config=None):
             if not fingerprint or not secrets.compare_digest(str(session.get("admin_credential", "")), fingerprint):
                 session.pop("admin", None)
                 session.pop("admin_credential", None)
+            else:
+                g.verified_admin = True
         if request.method == "POST" and not secrets.compare_digest(
             str(request.form.get("csrf", "")), str(session.get("csrf", "missing"))
         ):
@@ -326,7 +339,7 @@ def create_app(test_config=None):
         else:
             with db() as c:
                 cfg = settings(c)
-                has_admin = bool(c.execute("SELECT 1 FROM admins").fetchone())
+                has_admin = bool(getattr(g, "verified_admin", False)) or bool(c.execute("SELECT 1 FROM admins").fetchone())
                 if session.get("customer"):
                     cust = get_customer(c, session["customer"])
         return dict(

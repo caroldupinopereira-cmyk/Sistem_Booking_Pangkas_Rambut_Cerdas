@@ -384,6 +384,50 @@ class BookingTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
+    def test_admin_get_reuses_one_connection_and_rechecks_credentials(self):
+        from backend import web
+        self.login()
+        original_connect = web.connect
+        with patch("backend.web.connect", wraps=original_connect) as opened:
+            self.assertEqual(self.client.get("/admin/settings").status_code, 200)
+            self.assertEqual(opened.call_count, 1)
+        with connect(self.path) as db:
+            db.execute("UPDATE admins SET password='rotated-password'")
+        self.assertEqual(self.client.get("/admin/settings").status_code, 302)
+
+    def test_ready_analytics_queries_do_not_grow_with_barbers_and_days(self):
+        with connect(self.path) as db:
+            db.execute("UPDATE settings SET value='2026-09-01T00:00:00' WHERE key='tracking_started'")
+            for index in range(6):
+                db.execute("INSERT INTO barbers(name) VALUES (?)", (f"Kapster tambahan {index}",))
+            class CountQueries:
+                def __init__(self, connection):
+                    self.connection = connection
+                    self.count = 0
+                def execute(self, *args):
+                    self.count += 1
+                    return self.connection.execute(*args)
+            counted = CountQueries(db)
+            result = insights(counted)
+            self.assertTrue(result["ready"])
+            self.assertTrue(result["promos"])
+            self.assertLessEqual(counted.count, 9)
+
+    def test_analytics_calendar_snapshot_matches_live_slots(self):
+        self.make()
+        with connect(self.path) as db:
+            db.execute("INSERT INTO blocks(barber_id,start,end,reason) VALUES (NULL,?,?,?)", ("2026-10-10T14:00:00", "2026-10-10T15:00:00", "Istirahat tambahan"))
+            schedule = {
+                "service": db.execute("SELECT * FROM services WHERE id=1").fetchone(),
+                "hours": {row["weekday"]: row for row in db.execute("SELECT * FROM hours").fetchall()},
+                "barbers": {row["id"] for row in db.execute("SELECT id FROM barbers WHERE active=1").fetchall()},
+                "blocks": db.execute("SELECT * FROM blocks").fetchall(),
+                "bookings": db.execute("SELECT * FROM bookings WHERE status IN ('scheduled','arrived','serving','completed')").fetchall(),
+            }
+            for date in ("2026-10-10", "2026-10-11"):
+                for barber in schedule["barbers"]:
+                    self.assertEqual(slots(db, 1, barber, date), slots(db, 1, barber, date, schedule=schedule))
+
     def test_setup_password_and_login(self):
         self.post(
             "/setup",

@@ -59,16 +59,19 @@
             <div class="admin-layout">
                 <aside class="sidebar">
                     <div class="admin-workspace-label"><span>{{ icon('scissors') }}</span><div>Ruang kerja<small>ADMINISTRASI BARBERSHOP</small></div></div>
+                    <span class="admin-nav-caption">MENU UTAMA</span>
                     {% for endpoint,label,icon_name in [('dashboard','Jadwal pelanggan','calendar'),('walkin','Tambah walk-in','plus'),('analytics','Analisis & promo','chart'),('messages','Pesan Email','mail'),('admin_settings','Pengaturan','settings')] %}
                         <a class="{% if request.endpoint==endpoint %}active{% endif %}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}
                            href="{{ url_for(endpoint) }}">
                             <span>{{ icon(icon_name) }}</span>{{ label }}</a>
                     {% endfor %}
                     <div class="sidebar-note">
+                        <strong class="admin-sidebar-shop">{{ shop.shop_name }}</strong>
                         <span class="status-dot"></span> {{ 'Online' if database_online else 'Lokal' }} Â· WIB
                         <p>{{ 'Data tersimpan di Turso.' if database_online else 'Data tersimpan di laptop ini.' }}</p>
                         <small>Email: {{ 'simulasi' if mail_mode=='demo' else 'SMTP' }}</small>
                     </div>
+                    <p class="admin-navigation-status" data-admin-navigation-status role="status" aria-live="polite"></p>
                 </aside>
         {% endif %}
         <main id="main"

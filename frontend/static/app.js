@@ -373,6 +373,15 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
         const target = new URL(link.href, location.href);
         if (target.origin !== location.origin ||
             (target.pathname === location.pathname && target.search === location.search)) return;
+        if (document.body.classList.contains('admin-body') && target.pathname.startsWith('/admin')) {
+            document.body.classList.add('admin-navigating');
+            document.body.setAttribute('aria-busy', 'true');
+            document.querySelectorAll('.sidebar a.is-loading').forEach(item => item.classList.remove('is-loading'));
+            link.classList.add('is-loading');
+            const status = document.querySelector('[data-admin-navigation-status]');
+            if (status) status.textContent = `Membuka ${link.textContent.trim()}…`;
+            return;
+        }
         const labels = {
             '/masuk': 'Membuka halaman masuk…',
             '/daftar': 'Membuka pendaftaran akun…',
@@ -390,5 +399,9 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
         pending = false;
         overlay.hidden = true;
         document.body.removeAttribute('aria-busy');
+        document.body.classList.remove('admin-navigating');
+        document.querySelectorAll('.sidebar a.is-loading').forEach(item => item.classList.remove('is-loading'));
+        const status = document.querySelector('[data-admin-navigation-status]');
+        if (status) status.textContent = '';
     });
 })();

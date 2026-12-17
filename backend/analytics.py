@@ -24,12 +24,11 @@ def insights(db):
         for i in range(13, -1, -1)
     ]
     ready = completed_days >= 14
+    hours = {row["weekday"]: row for row in db.execute("SELECT * FROM hours").fetchall()}
     forecast = []
     for i in range(1, 8):
         target = today + timedelta(days=i)
-        h = db.execute(
-            "SELECT * FROM hours WHERE weekday=?", (target.weekday(),)
-        ).fetchone()
+        h = hours.get(target.weekday())
         dates = [
             start + timedelta(days=j)
             for j in range(completed_days)
@@ -88,13 +87,23 @@ def insights(db):
             "SELECT * FROM services WHERE active=1 ORDER BY duration LIMIT 1"
         ).fetchone()
         barbers = db.execute("SELECT id FROM barbers WHERE active=1").fetchall()
+        # Read the seven-day calendar once instead of querying it for every
+        # barber/day. Saving a booking still revalidates the live database.
+        window_start = (today + timedelta(days=1)).isoformat()
+        window_end = (today + timedelta(days=8)).isoformat()
+        schedule = {
+            "service": service, "hours": hours,
+            "barbers": {barber["id"] for barber in barbers},
+            "blocks": db.execute("SELECT barber_id,start,end FROM blocks WHERE start<? AND end>?", (window_end, window_start)).fetchall(),
+            "bookings": db.execute("SELECT id,barber_id,start,end FROM bookings WHERE status IN ('scheduled','arrived','serving','completed') AND start<? AND end>?", (window_end, window_start)).fetchall(),
+        }
         for f in forecast:
             if f["closed"] or not service:
                 continue
             target = parse(f["date"])
             available = set()
             for barber in barbers:
-                for slot in slots(db, service["id"], barber["id"], f["date"]):
+                for slot in slots(db, service["id"], barber["id"], f["date"], at=at, schedule=schedule):
                     available.add(parse(slot["value"]).hour)
             dates = [
                 start + timedelta(days=j)

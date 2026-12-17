@@ -89,12 +89,12 @@ def validate_slot(db, barber_id, start, duration, exclude=None, at=None):
     return end
 
 
-def slots(db, service_id, barber_id, date, exclude=None, at=None, duration=None):
+def slots(db, service_id, barber_id, date, exclude=None, at=None, duration=None, schedule=None):
     try:
         day = datetime.strptime(date, "%Y-%m-%d")
     except (ValueError, TypeError):
         raise BookingError("Tanggal tidak valid.")
-    service = db.execute(
+    service = schedule["service"] if schedule is not None else db.execute(
         "SELECT * FROM services WHERE id=? AND active=1", (service_id,)
     ).fetchone()
     if not service:
@@ -104,20 +104,21 @@ def slots(db, service_id, barber_id, date, exclude=None, at=None, duration=None)
     latest = at + timedelta(days=60)
     if day.date() < at.date() or day.date() > latest.date():
         return []
-    h = db.execute("SELECT * FROM hours WHERE weekday=?", (day.weekday(),)).fetchone()
+    h = schedule["hours"].get(day.weekday()) if schedule is not None else db.execute("SELECT * FROM hours WHERE weekday=?", (day.weekday(),)).fetchone()
     if not h or h["is_closed"]:
         return []
-    if not db.execute("SELECT 1 FROM barbers WHERE id=? AND active=1", (barber_id,)).fetchone():
+    barber_active = barber_id in schedule["barbers"] if schedule is not None else db.execute("SELECT 1 FROM barbers WHERE id=? AND active=1", (barber_id,)).fetchone()
+    if not barber_active:
         return []
     opened = parse(date + "T" + h["opened"])
     stop = parse(date + "T" + h["closed"])
     # Fetch occupied intervals once. Per-slot SQL round trips are prohibitively
     # slow against Turso. Saving still revalidates inside BEGIN IMMEDIATE.
-    blocks = db.execute(
+    blocks = [row for row in schedule["blocks"] if row["barber_id"] in (None, barber_id)] if schedule is not None else db.execute(
         "SELECT start,end FROM blocks WHERE (barber_id=? OR barber_id IS NULL) AND start<? AND end>?",
         (barber_id, stamp(stop), stamp(opened)),
     ).fetchall()
-    bookings = db.execute(
+    bookings = [row for row in schedule["bookings"] if row["barber_id"] == barber_id and row["id"] != (exclude or -1)] if schedule is not None else db.execute(
         "SELECT start,end FROM bookings WHERE barber_id=? AND id!=? "
         "AND status IN ('scheduled','arrived','serving','completed') AND start<? AND end>?",
         (barber_id, exclude or -1, stamp(stop), stamp(opened)),
