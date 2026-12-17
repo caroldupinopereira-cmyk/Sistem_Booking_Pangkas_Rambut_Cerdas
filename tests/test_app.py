@@ -184,6 +184,81 @@ class BookingTests(unittest.TestCase):
         disabled = create_app({'TESTING': True, 'DATABASE': str(self.path), 'SECRET_KEY': 'test-secret', 'DEMO_MODE': False})
         self.assertFalse(disabled.config['DEMO_MODE'])
 
+    def test_automatic_assignment_uses_capacity_without_duplicate_slots(self):
+        data = dict(name="Pelanggan otomatis", email="auto@example.com", service_id=1, start="2026-10-10T10:00:00")
+        first = create_booking(self.path, data)
+        self.assertEqual(self.row(first)["barber_id"], 1)
+        available = self.client.get("/api/slots?service=1&date=2026-10-10").get_json()["slots"]
+        self.assertIn(data["start"], [slot["value"] for slot in available])
+        self.assertEqual(len(available), len({slot["value"] for slot in available}))
+        second = create_booking(self.path, data)
+        self.assertNotEqual(self.row(first)["barber_id"], self.row(second)["barber_id"])
+        with self.assertRaises(BookingError):
+            create_booking(self.path, data)
+        available = self.client.get("/api/slots?service=1&date=2026-10-10").get_json()["slots"]
+        self.assertNotIn(data["start"], [slot["value"] for slot in available])
+
+    def test_automatic_assignment_is_atomic_under_concurrency(self):
+        data = dict(name="Pelanggan bersamaan", email="parallel@example.com", service_id=1, start="2026-10-10T10:00:00")
+        def attempt(_):
+            try:
+                return create_booking(self.path, data)
+            except BookingError:
+                return None
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            tokens = [token for token in workers.map(attempt, range(3)) if token]
+        self.assertEqual(len(tokens), 2)
+        self.assertEqual(len({self.row(token)["barber_id"] for token in tokens}), 2)
+
+    def test_booking_qr_is_local_and_scan_needs_admin_confirmation(self):
+        import qrcode
+        import xml.etree.ElementTree as ET
+        token = self.make()
+        with patch("qrcode.make", wraps=qrcode.make) as rendered:
+            response = self.client.get(f"/booking/{token}/qr.svg")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.mimetype, "image/svg+xml")
+            self.assertTrue(ET.fromstring(response.data).tag.endswith("svg"))
+            self.assertTrue(rendered.call_args.args[0].endswith(f"/booking/{token}/scan"))
+            response.close()
+            self.client.get("/qr/booking.svg").close()
+            self.assertTrue(rendered.call_args.args[0].endswith("/book"))
+        self.assertEqual(self.client.get("/booking/missing/qr.svg").status_code, 404)
+        self.login()
+        self.post("/logout", {})
+        self.assertEqual(self.client.get(f"/booking/{token}/scan").location, "/login")
+        login = self.post("/login", {"email": "admin@example.com", "password": "test-password-admin"})
+        self.assertEqual(login.location, f"/booking/{token}")
+        self.assertEqual(self.client.get(f"/booking/{token}/scan").location, f"/booking/{token}")
+        self.assertEqual(self.row(token)["status"], "scheduled")
+
+    def test_excel_report_is_private_filtered_and_preserves_literal_text(self):
+        from io import BytesIO
+        from openpyxl import load_workbook
+        target = "/admin/reports/export.xlsx?start=2026-10-10&end=2026-10-10"
+        self.assertEqual(self.client.get(target).status_code, 302)
+        token = self.make()
+        self.make(start="2026-10-11T10:00:00")
+        with connect(self.path) as db:
+            db.execute("UPDATE bookings SET name='=1+1',status='completed',paid=35000 WHERE token=?", (token,))
+        self.login()
+        response = self.client.get(target)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertIn("attachment", response.headers["Content-Disposition"])
+        book = load_workbook(BytesIO(response.data))
+        self.assertEqual(book.sheetnames, ["Ringkasan", "Detail booking"])
+        self.assertEqual(book["Ringkasan"]["B4"].value, 1)
+        self.assertEqual(book["Ringkasan"]["B11"].value, 35000)
+        self.assertEqual(book["Detail booking"].max_row, 2)
+        self.assertEqual(book["Detail booking"]["E2"].value, "=1+1")
+        self.assertEqual(book["Detail booking"]["E2"].data_type, "s")
+        self.assertEqual(book["Detail booking"]["M2"].value, 35000)
+        book.close()
+        response.close()
+        self.assertEqual(self.client.get("/admin/reports/export.xlsx?start=2026-10-11&end=2026-10-10").status_code, 400)
+        self.assertEqual(self.client.get("/admin/reports/export.xlsx?start=2020-01-01&end=2026-10-10").status_code, 400)
+
     def test_duplicate_and_overlapping_slots(self):
         self.make()
         for date in ["2026-10-10T10:00:00", "2026-10-10T10:15:00"]:
@@ -379,6 +454,7 @@ class BookingTests(unittest.TestCase):
             "/admin/walkin",
             "/admin/messages",
             "/admin/analytics",
+            "/admin/reports",
             "/booking/" + a,
         ]:
             with self.subTest(url=url):
@@ -1150,7 +1226,7 @@ class BookingTests(unittest.TestCase):
         page = self.client.get("/dasbor").get_data(as_text=True)
         self.assertIn(formatted_price, page)
         self.assertIn('name="service_id"', page)
-        self.assertIn('name="barber_id"', page)
+        self.assertNotIn('name="barber_id"', page)
         self.assertIn('name="date"', page)
         self.assertIn("Layanan, harga & jadwal", page)
         self.assertNotIn(formatted_price, self.client.get("/").get_data(as_text=True))

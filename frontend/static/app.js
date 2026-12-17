@@ -18,6 +18,49 @@ function buttonBusy(button, busy) {
     }
 }
 
+document.querySelectorAll('[data-report-download]').forEach(form => {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button[type=submit]');
+        if (button.disabled) return;
+        const status = form.querySelector('[data-report-status]');
+        const start = form.elements.start.value, end = form.elements.end.value;
+        if (start > end || (Date.parse(end) - Date.parse(start)) / 86400000 > 365) {
+            status.textContent = 'Pilih rentang tanggal yang valid, maksimal 366 hari.';
+            return;
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
+        button.disabled = true;
+        buttonBusy(button, true);
+        status.textContent = 'Menyiapkan laporan Excel…';
+        try {
+            const target = new URL(form.action, location.href);
+            target.search = new URLSearchParams({ start, end });
+            const response = await fetch(target, { signal: controller.signal, cache: 'no-store' });
+            if (!response.ok || !response.headers.get('content-type')?.includes('spreadsheetml')) {
+                throw new Error('Laporan belum dapat diunduh. Periksa rentang tanggal dan pastikan sesi admin masih aktif.');
+            }
+            const blob = await response.blob();
+            const href = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = href;
+            link.download = `laporan-ruang-pangkas-${start}-${end}.xlsx`;
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(href), 1000);
+            status.textContent = 'Laporan siap. Periksa unduhan di perangkatmu.';
+        } catch (error) {
+            status.textContent = error.name === 'AbortError' ? 'Unduhan terlalu lama. Coba rentang tanggal yang lebih pendek.' : error.message;
+        } finally {
+            clearTimeout(timer);
+            button.disabled = false;
+            buttonBusy(button, false);
+        }
+    });
+});
+
 document.querySelectorAll('[data-flash-message]').forEach(message => {
     const duration = message.classList.contains('error') ? 8000 : 5000;
     window.setTimeout(() => {
@@ -58,12 +101,12 @@ document.querySelectorAll('.slot-form').forEach(form => {
         else {
             const service = form.querySelector('[name=service_id]:checked'),
                 barber = form.querySelector('[name=barber_id]');
-            if (!service || !barber?.value) {
-                msg.textContent = 'Layanan atau kapster belum tersedia.';
+            if (!service) {
+                msg.textContent = 'Layanan belum tersedia.';
                 return;
             }
             query.set('service', service.value);
-            query.set('barber', barber.value);
+            if (barber?.value) query.set('barber', barber.value);
         }
         try {
             slotController = new AbortController();
@@ -91,8 +134,8 @@ document.querySelectorAll('.slot-form').forEach(form => {
             if (!response.ok) throw new Error(data.error || 'Jadwal belum dapat dimuat.');
             if (!data.slots.length) {
                 msg.textContent = date.value === date.min
-                    ? 'Tidak ada jam tersedia hari ini. Jika jam operasional sudah lewat atau penuh, pilih tanggal besok atau kapster lain.'
-                    : 'Tidak ada jam tersedia pada tanggal ini. Coba tanggal atau kapster lain, atau hubungi admin untuk mengecek jam kerja.';
+                    ? 'Tidak ada jam tersedia hari ini. Jika jam operasional sudah lewat atau penuh, pilih tanggal besok.'
+                    : 'Tidak ada jam tersedia pada tanggal ini. Coba tanggal lain, atau hubungi admin untuk mengecek jam kerja.';
                 list.append(msg);
                 return;
             }
@@ -373,10 +416,10 @@ document.querySelectorAll('[data-booking-preview]').forEach(form => {
         serviceText.textContent = service?.dataset.serviceName || 'Pilih layanan';
         priceText.textContent = service ? currency.format(Number(service.dataset.servicePrice)) : '—';
         durationText.textContent = service ? service.dataset.serviceDuration + ' menit' : 'Durasi layanan';
-        if (start && barber?.selectedOptions.length) {
+        if (start) {
             const date = new Date(start);
             const label = new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(date);
-            scheduleText.textContent = barber.selectedOptions[0].textContent + ' · ' + label + ' · ' + start.slice(11,16) + ' WIB';
+            scheduleText.textContent = label + ' · ' + start.slice(11,16) + ' WIB';
         } else {
             scheduleText.textContent = 'Pilih jam tersedia untuk melanjutkan.';
         }

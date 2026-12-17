@@ -7,7 +7,7 @@
         {% if demo_mode %}
         <span class="eyebrow">COBA RUANG PANGKAS</span>
         <h2 id="customer-auth-title">Coba booking tanpa akun pribadi.</h2>
-        <p class="auth-form-intro">Jelajahi layanan, pilih kapster, dan atur jadwal menggunakan akun demo. Tidak perlu email atau password.</p>
+        <p class="auth-form-intro">Jelajahi layanan dan atur jadwal menggunakan akun demo. Tidak perlu email atau password.</p>
         <form method="post" action="{{ url_for('demo_login') }}">
             {{ csrf_field() }}
             <button class="btn primary wide auth-submit" type="submit">Coba akun demo {{ icon('arrow-right') }}</button>

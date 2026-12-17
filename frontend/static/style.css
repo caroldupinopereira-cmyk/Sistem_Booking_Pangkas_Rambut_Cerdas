@@ -2081,3 +2081,5 @@ a,button,input,select,textarea,label{touch-action:manipulation}
 .operation-busy{display:inline-flex;align-items:center;gap:8px}
 .operation-busy>.loader-grid{font-size:6px;margin:0 6px}
 @media(max-width:760px){.process-overlay{background:#f2f6faf5;backdrop-filter:none;-webkit-backdrop-filter:none}.process-card{box-shadow:0 8px 24px #173b6310}.hair-gallery:before{animation:none}.hair-photo>img{transition:none}.admin-service-summary{backdrop-filter:none}}
+/* Booking QR is a bearer link: readable, printable, and easy to save on phones. */
+.booking-qr-card{text-align:center}.booking-qr-card h2{font-size:21px;margin:11px 0}.booking-qr-card>img{display:block;width:min(200px,100%);height:auto;background:#fff;margin:17px auto;border:1px solid #e3e9f0;border-radius:12px}.booking-qr-card>strong{display:block;font-size:15px;letter-spacing:.08em;color:#173b63}.booking-qr-card>p{font-size:11px;line-height:1.8;color:#708095;margin:12px 0 18px}.booking-qr-card .btn{font-size:11px}

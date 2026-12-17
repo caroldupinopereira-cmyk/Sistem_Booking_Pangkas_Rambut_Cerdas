@@ -22,7 +22,7 @@
     {% endif %}
 
     <section class="cd-feature" aria-labelledby="cd-feature-title">
-        <div class="cd-feature-copy"><span class="eyebrow">LOOK GOOD. FEEL GOOD.</span><h2 id="cd-feature-title">Gaya boleh berubah.<br>Waktumu tetap berharga.</h2><p>Pilih perawatan favoritmu. Kami bantu menata jadwalnya.</p><a class="btn cd-feature-cta" href="#buat-booking">Temukan jadwalmu {{ icon('arrow-right') }}</a><span class="cd-feature-note">{{ 'Coba seluruh alur dengan akun demo.' if demo_mode else 'Pilih layanan · Pilih kapster · Tentukan waktu' }}</span></div>
+        <div class="cd-feature-copy"><span class="eyebrow">LOOK GOOD. FEEL GOOD.</span><h2 id="cd-feature-title">Gaya boleh berubah.<br>Waktumu tetap berharga.</h2><p>Pilih perawatan favoritmu. Kami bantu menata jadwalnya.</p><a class="btn cd-feature-cta" href="#buat-booking">Temukan jadwalmu {{ icon('arrow-right') }}</a><span class="cd-feature-note">{{ 'Coba seluruh alur dengan akun demo.' if demo_mode else 'Pilih layanan · Tentukan waktu · Konfirmasi' }}</span></div>
         <div class="cd-feature-photo"><img src="{{ url_for('static', filename='hero/images/1585747860715-2ba37e788b70.jpg') }}" alt="Suasana kursi dan cermin di barbershop" width="800" height="1000"><span>THE NEXT<br>GOOD LOOK.</span></div>
     </section>
 
@@ -55,7 +55,6 @@
                     <div class="form-section">
                         <h3><span class="step">02</span> Tentukan waktu <small>Sesuai rutinitasmu</small></h3>
                         <div class="form-grid">
-                            <label>Kapster<select name="barber_id" required>{% for k in barbers %}<option value="{{ k.id }}">{{ k.name }}</option>{% endfor %}</select></label>
                             <label>Tanggal<input type="date" name="date" value="{{ today }}" min="{{ today }}" required></label>
                         </div>
                         <div class="slot-heading"><span>Jam mulai tersedia <small>WIB</small></span><span class="live-dot">Sesuai kalender</span></div>

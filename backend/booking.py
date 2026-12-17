@@ -137,6 +137,26 @@ def slots(db, service_id, barber_id, date, exclude=None, at=None, duration=None,
     return result
 
 
+def any_barber_slots(db, service_id, date, at=None):
+    day = parse(str(date) + "T00:00:00")
+    end = day + timedelta(days=1)
+    service = db.execute("SELECT * FROM services WHERE id=? AND active=1", (service_id,)).fetchone()
+    if not service:
+        raise BookingError("Layanan tidak tersedia.")
+    schedule = {
+        "service": service,
+        "hours": {row["weekday"]: row for row in db.execute("SELECT * FROM hours").fetchall()},
+        "barbers": {row["id"] for row in db.execute("SELECT id FROM barbers WHERE active=1").fetchall()},
+        "blocks": db.execute("SELECT barber_id,start,end FROM blocks WHERE start<? AND end>?", (stamp(end), stamp(day))).fetchall(),
+        "bookings": db.execute("SELECT id,barber_id,start,end FROM bookings WHERE status IN ('scheduled','arrived','serving','completed') AND start<? AND end>?", (stamp(end), stamp(day))).fetchall(),
+    }
+    available = {}
+    for barber_id in sorted(schedule["barbers"]):
+        for slot in slots(db, service_id, barber_id, date, at=at, schedule=schedule):
+            available[slot["value"]] = slot
+    return [available[key] for key in sorted(available)]
+
+
 def queue(db, bid, kind, at=None):
     at = at or now()
     b = db.execute("SELECT * FROM bookings WHERE id=?", (bid,)).fetchone()
@@ -197,7 +217,7 @@ def create_booking(path, data, source="online", actor="pelanggan", customer_id=N
             consent = 1 if data.get("email_consent") in ("on", "1", True) else 0
         try:
             service_id = int(data["service_id"])
-            barber_id = int(data["barber_id"])
+            barber_id = int(data["barber_id"]) if data.get("barber_id") else None
         except (ValueError, KeyError, TypeError):
             raise BookingError("Pilih layanan dan kapster.")
         start = parse(data.get("start"))
@@ -206,7 +226,23 @@ def create_booking(path, data, source="online", actor="pelanggan", customer_id=N
         ).fetchone()
         if not s:
             raise BookingError("Layanan tidak tersedia.")
-        end = validate_slot(db, barber_id, start, s["duration"], at=at)
+        if barber_id is None:
+            candidates = db.execute(
+                "SELECT k.id,count(b.id) AS workload FROM barbers k LEFT JOIN bookings b ON b.barber_id=k.id "
+                "AND substr(b.start,1,10)=? AND b.status IN ('scheduled','arrived','serving','completed') "
+                "WHERE k.active=1 GROUP BY k.id ORDER BY workload,k.id", (start.date().isoformat(),)
+            ).fetchall()
+            for candidate in candidates:
+                try:
+                    end = validate_slot(db, candidate["id"], start, s["duration"], at=at)
+                    barber_id = candidate["id"]
+                    break
+                except BookingError:
+                    continue
+            if barber_id is None:
+                raise BookingError("Tidak ada kapasitas layanan pada waktu ini. Pilih jam lain.")
+        else:
+            end = validate_slot(db, barber_id, start, s["duration"], at=at)
         token = secrets.token_urlsafe(32)
         code = "RP-" + secrets.token_hex(4).upper()
         cur = db.execute(

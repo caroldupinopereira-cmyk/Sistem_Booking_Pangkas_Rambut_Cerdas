@@ -14,6 +14,7 @@ from flask import (
     jsonify,
     abort,
     send_from_directory,
+    send_file,
     g,
 )
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -25,6 +26,7 @@ from .booking import (
     stamp,
     parse,
     slots,
+    any_barber_slots,
     create_booking,
     get_booking,
     get_customer,
@@ -442,7 +444,7 @@ def create_app(test_config=None):
                 result = slots(
                     c, service, barber, request.args.get("date"),
                     exclude=b["id"] if b else None, duration=b["duration"] if b else None,
-                )
+                ) if barber else any_barber_slots(c, service, request.args.get("date"))
             return jsonify(slots=result)
         except (BookingError, ValueError, TypeError) as e:
             return jsonify(error=str(e)), 400
@@ -459,6 +461,38 @@ def create_app(test_config=None):
         editable = b["status"] == "scheduled" and parse(b["start"]) - now() >= timedelta(hours=1)
         owner = bool(session.get("customer") and b["customer_id"] == session.get("customer"))
         return render_template("booking.html", b=b, history=history, editable=editable, owner=owner)
+
+    def qr_response(target):
+        from io import BytesIO
+        import qrcode
+        from qrcode.image.svg import SvgPathImage
+        output = BytesIO()
+        qrcode.make(target, image_factory=SvgPathImage, border=4, box_size=8).save(output)
+        output.seek(0)
+        response = send_file(output, mimetype="image/svg+xml")
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    @app.route("/qr/booking.svg")
+    def shop_qr():
+        return qr_response(str(app.config["PUBLIC_BASE_URL"]).rstrip("/") + url_for("book"))
+
+    @app.route("/booking/<token>/qr.svg")
+    def booking_qr(token):
+        with db() as c:
+            if not get_booking(c, token):
+                abort(404)
+        return qr_response(str(app.config["PUBLIC_BASE_URL"]).rstrip("/") + url_for("scan_booking", token=token))
+
+    @app.route("/booking/<token>/scan")
+    def scan_booking(token):
+        with db() as c:
+            if not get_booking(c, token):
+                abort(404)
+        if session.get("admin"):
+            return redirect(url_for("booking_detail", token=token))
+        session["admin_booking_return"] = token
+        return redirect(url_for("login"))
 
     @app.route("/booking/<token>/change", methods=["POST"])
     def change(token):
@@ -736,7 +770,6 @@ def create_app(test_config=None):
             rows = customer_bookings(c, cust["id"])
             customer_notifications = customer_inbox(c, cust["id"])
             services = c.execute("SELECT * FROM services WHERE active=1").fetchall()
-            barbers = c.execute("SELECT * FROM barbers WHERE active=1").fetchall()
         upcoming, history_rows = [], []
         for b in rows:
             if b["status"] == "scheduled" and parse(b["start"]) >= now():
@@ -756,7 +789,7 @@ def create_app(test_config=None):
                 remaining = f"{max(0, mins)} menit lagi"
         return render_template(
             "dasbor.html", cust=cust, upcoming=upcoming, history_rows=history_rows,
-            next_booking=next_booking, remaining=remaining, services=services, barbers=barbers,
+            next_booking=next_booking, remaining=remaining, services=services,
             customer_notifications=customer_notifications,
         )
 
@@ -865,10 +898,11 @@ def create_app(test_config=None):
             with db() as c:
                 a = c.execute("SELECT * FROM admins WHERE email=?", (email,)).fetchone()
             if a and check_password_hash(a["password"], request.form.get("password", "")):
+                return_booking = session.get("admin_booking_return")
                 session.clear()
                 session["admin"] = a["email"]
                 session["admin_credential"] = hashlib.sha256(a["password"].encode()).hexdigest()
-                return redirect(url_for("dashboard"))
+                return redirect(url_for("booking_detail", token=return_booking) if return_booking else url_for("dashboard"))
             attempts.append(time.time())
             session["attempts"] = attempts
             flash("Email atau password tidak cocok.", "error")
@@ -964,8 +998,7 @@ def create_app(test_config=None):
                 flash(str(e), "error")
         with db() as c:
             services = c.execute("SELECT * FROM services WHERE active=1").fetchall()
-            barbers = c.execute("SELECT * FROM barbers WHERE active=1").fetchall()
-        return render_template("walkin.html", services=services, barbers=barbers)
+        return render_template("walkin.html", services=services)
 
     @app.route("/admin/booking/<token>", methods=["POST"])
     @admin_only
@@ -981,6 +1014,27 @@ def create_app(test_config=None):
         except BookingError as e:
             flash(str(e), "error")
         return redirect(url_for("booking_detail", token=token))
+
+    @app.route("/admin/reports")
+    @admin_only
+    def reports():
+        today = now().date()
+        return render_template("reports.html", report_start=today.replace(day=1).isoformat(), report_end=today.isoformat())
+
+    @app.route("/admin/reports/export.xlsx")
+    @admin_only
+    def export_report():
+        from .reports import report_period, export_bookings
+        try:
+            first, last = report_period(request.args.get("start"), request.args.get("end"))
+        except ValueError as error:
+            abort(400, description=str(error))
+        with db() as c:
+            cfg = settings(c)
+            output = export_bookings(c, first, last, STATUS, cfg.get("shop_name", "Ruang Pangkas"), stamp(now()))
+        response = send_file(output, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", as_attachment=True, download_name=f"laporan-ruang-pangkas-{first}-{last}.xlsx")
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
 
     @app.route("/admin/settings", methods=["GET", "POST"])
     @admin_only

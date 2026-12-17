@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Laporan & QR{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">LAPORAN & AKSES CEPAT</span><h1>Data rapi. Akses praktis.</h1><p class="muted">Unduh catatan operasional dan bagikan akses booking ke pelanggan.</p></div></div>
+<div class="report-tools-grid">
+    <section class="panel report-export">
+        <span class="report-feature-icon">{{ icon('chart') }}</span><span class="eyebrow">EKSPOR EXCEL</span>
+        <h2>Laporan kunjungan</h2><p class="muted">Ringkasan status, pembayaran layanan selesai, dan detail booking dalam satu berkas Excel.</p>
+        <form method="get" action="{{ url_for('export_report') }}" data-report-download data-no-loading>
+            <div class="form-grid"><label>Dari tanggal<input type="date" name="start" value="{{ report_start }}" required></label><label>Sampai tanggal<input type="date" name="end" value="{{ report_end }}" required></label></div>
+            <p class="help">Berdasarkan tanggal jadwal dalam WIB, termasuk hari awal dan akhir. Maksimal 366 hari. Berkas memuat data pelanggan; simpan secara pribadi.</p>
+            <button class="btn primary" type="submit">{{ icon('chart') }} Unduh laporan Excel</button>
+            <p class="help" role="status" data-report-status></p>
+        </form>
+    </section>
+    <section class="panel shop-qr-card">
+        <span class="eyebrow">QR BARBERSHOP</span><h2>Scan, lalu booking.</h2><p class="muted">Pelanggan memindai QR ini untuk masuk dan membuat booking tanpa memilih kapster.</p>
+        <img src="{{ url_for('shop_qr') }}" alt="QR untuk membuka halaman booking" width="216" height="216">
+        <strong>{{ shop.shop_name }}</strong><a class="btn outline" href="{{ url_for('shop_qr') }}" download="qr-booking-ruang-pangkas.svg">{{ icon('qrcode') }} Unduh QR barbershop</a>
+        <p class="help">Bisa dicetak dan diletakkan di kasir atau pintu masuk.</p>
+    </section>
+</div>
+<section class="panel"><div class="section-heading"><div><span class="eyebrow">SAAT PELANGGAN DATANG</span><h2>Temukan booking lewat QR.</h2></div>{{ icon('qrcode') }}</div><p class="muted">Setiap bukti booking memiliki QR pribadi. Pindai menggunakan kamera HP admin untuk membuka detail booking. Setelah masuk sebagai admin, periksa jadwal lalu tekan <b>Tandai hadir</b>. Memindai QR tidak mengubah status secara otomatis.</p></section>
+{% endblock %}

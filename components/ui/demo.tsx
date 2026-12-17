@@ -14,7 +14,7 @@ export default function AnimatedHeroDemo() {
   return <AnimatedMarqueeHero
     tagline="Ruang Pangkas · Booking & grooming"
     title={<>Potong rambut<br />tanpa antre.</>}
-    description="Pilih layanan, kapster, dan jadwal yang sesuai dengan waktumu."
+    description="Pilih layanan dan jadwal yang sesuai dengan waktumu."
     ctaText="Booking Sekarang" ctaHref="/book"
     images={[
       "/static/hero/images/1622296089863-eb7fc530daa8.jpg",

@@ -6,7 +6,7 @@
 
 **Sistem Booking Pangkas Rambut Cerdas**
 
-Pilih layanan, tentukan kapster, dan atur jadwal melalui satu aplikasi.
+Pilih layanan dan atur jadwal melalui satu aplikasi. Kapster ditugaskan otomatis sesuai ketersediaan.
 
 [Buka Aplikasi](https://sistem-booking-pangkas-rambut-cerda.vercel.app/) · [Mulai Lokal](#menjalankan-secara-lokal) · [Deployment](docs/DEPLOYMENT.md)
 
@@ -49,7 +49,7 @@ Ruang Pangkas membantu pelanggan membuat dan mengelola booking, serta membantu a
 | --- | --- |
 | Masuk dengan Google atau email dan password | Kalender booking online dan walk-in |
 | Pendaftaran dan verifikasi email | Pencatatan hadir, dilayani, selesai, dan no-show |
-| Pilihan layanan, harga, kapster, dan slot tersedia | Pencatatan pembayaran di tempat |
+| Pilihan layanan, harga, dan slot tersedia | Pencatatan pembayaran di tempat |
 | Perubahan jadwal dan pembatalan | Pengaturan layanan, kapster, jam kerja, dan blokir waktu |
 | Dasbor, profil, dan riwayat booking | Informasi promo dan analisis kunjungan |
 | Email operasional dan pengingat opsional | Inbox notifikasi, email, dan Web Push |
@@ -283,3 +283,11 @@ Alat ini mengganti akun admin pada database yang dikonfigurasi dan membatalkan s
 | [Catatan pemeriksaan proyek](docs/PROJECT_REVIEW.md) | Hasil pemeriksaan terdahulu dan prioritas pengembangan |
 
 Untuk penggunaan rutin, siapkan backup dan uji pemulihan database. Jika database lokal berada di folder OneDrive, gunakan satu komputer pada satu waktu; hindari membuka file SQLite yang sama melalui sinkronisasi di beberapa mesin.
+
+## Booking otomatis, QR, dan laporan Excel
+
+- Form booking pelanggan dan walk-in tidak meminta pilihan kapster. Sistem memilih kapster aktif yang tersedia, mendahulukan jumlah jadwal lebih sedikit pada tanggal yang sama. Pemeriksaan bentrok dan penugasan dilakukan dalam transaksi yang sama. Penugasan tetap terlihat pada detail booking; perubahan jadwal mempertahankan penugasan tersebut.
+- **Admin → Laporan & QR** menyediakan QR barbershop untuk membuka `/book` dan ekspor Excel berdasarkan rentang tanggal jadwal (WIB, kedua tanggal termasuk, maksimal 366 hari).
+- Bukti booking menampilkan QR pribadi. Admin memindainya melalui kamera HP, masuk bila diperlukan, kemudian kembali ke detail booking. Pemindaian tidak otomatis menandai hadir; admin tetap mengonfirmasi tindakan.
+- QR dibuat oleh server aplikasi, tanpa layanan QR eksternal. Tujuan tautan mengikuti `PUBLIC_BASE_URL`; pastikan nilainya sesuai alamat website. QR pribadi memiliki akses yang sama dengan tautan booking dan tidak boleh dipublikasikan.
+- Excel berisi tab **Ringkasan** dan **Detail booking**: status kunjungan, layanan, kapster bertugas, harga yang tersimpan, serta pembayaran tercatat. Total pembayaran hanya menjumlahkan layanan selesai dalam periode jadwal, bukan laporan arus kas berdasarkan tanggal pembayaran. Teks pelanggan diekspor sebagai teks, bukan formula. Berkas hanya dapat diunduh admin, dibuat di memori, dan tidak disimpan di direktori publik.
