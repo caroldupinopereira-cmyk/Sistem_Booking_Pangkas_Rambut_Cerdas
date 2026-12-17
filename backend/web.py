@@ -307,6 +307,13 @@ def create_app(test_config=None):
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    hero_digest = hashlib.sha256()
+    for hero_asset in ("hero.css", "hero.js"):
+        hero_path = ROOT / FRONTEND / STATIC / "hero" / hero_asset
+        if hero_path.is_file():
+            hero_digest.update(hero_path.read_bytes())
+    hero_version = hero_digest.hexdigest()[:16]
+
     @app.context_processor
     def common():
         with db() as c:
@@ -319,6 +326,7 @@ def create_app(test_config=None):
         return dict(
             asset_version=(ROOT / FRONTEND / STATIC / "style.css").stat().st_mtime_ns,
             script_version=(ROOT / FRONTEND / STATIC / "app.js").stat().st_mtime_ns,
+            hero_version=hero_version,
             shop=cfg,
             status_labels=STATUS,
             days=DAYS,

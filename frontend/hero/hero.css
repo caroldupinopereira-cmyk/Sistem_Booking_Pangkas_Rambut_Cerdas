@@ -2,7 +2,7 @@
 @tailwind utilities;
 #hero-root { width:100%; color:#18283b; }
 #hero-root .marquee-hero { isolation:isolate; background:#080d18; min-height:820px; min-height:max(820px,100svh); }
-#hero-root .beams-background { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 50% 15%,#152744 0%,#080d18 70%); }
+#hero-root .beams-background { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 50% 15%,#152744 0%,#080d18 70%); }
 #hero-root .beams-background canvas { position:absolute; inset:0; width:100%; height:100%; filter:blur(28px); }
 #hero-root .beams-overlay { position:absolute; inset:0; background:linear-gradient(180deg,#080d1826,#080d1859 55%,#080d181a); }
 #hero-root .marquee-copy { padding:70px 24px 370px; }
