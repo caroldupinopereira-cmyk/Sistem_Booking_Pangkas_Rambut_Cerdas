@@ -47,10 +47,12 @@
                         <h3><span class="step">01</span> Pilih layanan <small>Harga sudah ditampilkan</small></h3>
                         <div class="service-options">
                             {% for s in services %}
-                            <label class="service-option">
+                            {% set service_name = s.name|lower %}
+                            {% set service_image = '1503951914875-452162b0f3f1.jpg' if 'jenggot' in service_name or 'beard' in service_name else ('1590540179852-2110a54f813a.jpg' if 'keramas' in service_name or 'wash' in service_name else '1622296089863-eb7fc530daa8.jpg') %}
+                            <label class="service-option service-photo-option">
                                 <input type="radio" name="service_id" value="{{ s.id }}" data-service-name="{{ s.name }}" data-service-price="{{ s.price }}" data-service-duration="{{ s.duration }}" {% if loop.first %}checked{% endif %}>
-                                <span class="service-icon">{{ icon('droplet' if 'keramas' in s.name|lower else 'scissors') }}</span>
-                                <strong>{{ s.name }}</strong><span class="muted">{{ icon('clock') }} {{ s.duration }} menit</span><b>{{ s.price|rupiah }}</b>
+                                <span class="service-photo-media"><img src="{{ url_for('static',filename='hero/images/' ~ service_image) }}" alt="" width="800" height="533" loading="lazy" decoding="async"><span class="service-photo-symbol" aria-hidden="true">{{ icon('droplet' if 'keramas' in service_name else 'scissors') }}</span></span>
+                                <span class="service-photo-body"><strong>{{ s.name }}</strong><span class="muted">{{ icon('clock') }} {{ s.duration }} menit</span><span class="service-photo-price"><b>{{ s.price|rupiah }}</b><span class="service-photo-selected" aria-hidden="true">{{ icon('check') }} Dipilih</span></span></span>
                             </label>
                             {% else %}<p class="muted">Belum ada layanan aktif.</p>{% endfor %}
                         </div>
