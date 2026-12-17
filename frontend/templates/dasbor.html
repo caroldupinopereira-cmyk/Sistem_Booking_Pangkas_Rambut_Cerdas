@@ -5,6 +5,7 @@
     <nav class="cd-nav" aria-label="Navigasi dasbor">
         <a class="cd-nav-current" href="{{ url_for('dasbor') }}">{{ icon('dashboard') }} Ringkasan</a>
         <a href="#buat-booking">{{ icon('plus') }} Booking baru</a>
+        <a href="#model-rambut">{{ icon('scissors') }} Model rambut</a>
         <a href="#jadwal-saya">{{ icon('calendar') }} Jadwal saya</a>
         <a href="#profil-saya">{{ icon('user') }} Profil</a>
         <span class="cd-account-label">{{ 'AKUN DEMO' if demo_mode else 'AKUN PELANGGAN' }}</span>
@@ -31,6 +32,8 @@
         <div><span class="cd-metric-icon">{{ icon('check') }}</span><div><strong>{{ history_rows|selectattr('status', 'equalto', 'completed')|list|length }}</strong><span>Perawatan selesai</span></div></div>
         <div><span class="cd-metric-icon">{{ icon('scissors') }}</span><div><strong>{{ services|length }}</strong><span>Layanan tersedia</span></div><a href="#buat-booking" aria-label="Lihat layanan">{{ icon('arrow-right') }}</a></div>
     </div>
+
+    {% include "_customer_hairstyles.html" %}
 
     <div class="cd-workspace">
         <div class="cd-main-column">
@@ -110,7 +113,7 @@
                 <p class="help" data-customer-notifications-status role="status">Diperbarui otomatis saat halaman aktif.</p>
             </section>
 
-            <a class="cd-inspiration" href="{{ url_for('home') }}#model-rambut"><img src="{{ url_for('static', filename='hairstyles/short-fade.jpg') }}" alt="Referensi potongan rambut short fade" width="400" height="500" loading="lazy"><div><span class="eyebrow">FIND YOUR STYLE</span><h2>Sudah punya<br>gaya pilihan?</h2><span>Lihat inspirasi rambut {{ icon('arrow-right') }}</span></div></a>
+            <a class="cd-inspiration" href="#model-rambut"><img src="{{ url_for('static', filename='hairstyles/short-fade.jpg') }}" alt="Referensi potongan rambut short fade" width="400" height="500" loading="lazy"><div><span class="eyebrow">FIND YOUR STYLE</span><h2>Sudah punya<br>gaya pilihan?</h2><span>Lihat inspirasi rambut {{ icon('arrow-right') }}</span></div></a>
 
             <details id="profil-saya" class="panel cd-profile">
                 <summary><span><span class="cd-avatar">{{ cust.name[:1]|upper }}</span> Profil saya</span><span class="cd-details-plus" aria-hidden="true">+</span></summary>

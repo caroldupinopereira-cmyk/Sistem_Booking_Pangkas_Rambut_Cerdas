@@ -13,6 +13,7 @@
         <script src="{{ url_for('static',filename='app.js',v=script_version) }}" defer></script>
         <script src="{{ url_for('static',filename='loading.js',v=loading_version) }}" defer></script>
         <script src="{{ url_for('static',filename='layout.js',v=layout_version) }}" defer></script>
+        {% if request.endpoint == 'dasbor' %}<script src="{{ url_for('static',filename='customer-gallery.js',v=gallery_version) }}" defer></script>{% endif %}
     </head>
     <body class="{% if request.path.startswith('/admin') %}admin-body{% endif %}">
         <div class="process-overlay" data-process-overlay hidden role="status" aria-live="polite" aria-atomic="true">

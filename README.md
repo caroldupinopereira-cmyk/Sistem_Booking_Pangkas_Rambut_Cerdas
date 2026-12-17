@@ -56,6 +56,8 @@ Ruang Pangkas membantu pelanggan membuat dan mengelola booking, serta membantu a
 
 Beranda juga menyediakan galeri referensi model rambut dan hero animasi berbasis React. Aplikasi membatasi maksimal satu akun admin; penggantian akun dilakukan melalui alat terminal dengan kode khusus.
 
+Dasbor pelanggan memiliki galeri model rambut sendiri dengan panel squeeze, kontrol sebelumnya/berikutnya, serta dialog detail foto. Tautan inspirasi tetap berada di dasbor; lanjut booking menuju formulir pada halaman yang sama. Di HP, panel dapat digeser. Galeri memakai aset foto lokal dan JavaScript ringan, tanpa runtime React tambahan. Model rambut hanya menjadi referensi konsultasi dan belum disimpan sebagai pilihan booking.
+
 ### Analisis berbasis data
 
 - **Perkiraan kedatangan:** rata-rata historis pada hari sejenis, setelah minimal 14 hari pencatatan penuh.

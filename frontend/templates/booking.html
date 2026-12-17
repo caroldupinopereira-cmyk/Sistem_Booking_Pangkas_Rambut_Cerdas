@@ -47,7 +47,7 @@
                 {% if shop.admin_email %}<a class="br-contact" href="mailto:{{ shop.admin_email }}">{{ icon('mail') }} Hubungi admin {{ icon('arrow-right') }}</a>{% endif %}
                 {% if owner %}<a class="btn br-dashboard wide" href="{{ url_for('dasbor') }}">Kembali ke dasbor {{ icon('arrow-right') }}</a>{% endif %}
             </section>
-            <section class="br-note"><span>{{ icon('sparkles' if demo_mode else 'scissors') }}</span><h2>{{ 'Coba alurnya. Temukan gayamu.' if demo_mode else 'Sedikit persiapan, hasil lebih pas.' }}</h2><p>{{ 'Kamu sedang mencoba versi demo. Booking bukan pesanan layanan sungguhan. Tidak ada pembayaran, email, atau push yang dikirim.' if demo_mode else 'Datang sesuai jadwal dan siapkan referensi gaya rambut yang kamu inginkan. Diskusikan pilihanmu dengan kapster.' }}</p><a href="{{ url_for('home') }}#model-rambut">Jelajahi inspirasi rambut {{ icon('arrow-right') }}</a></section>
+            <section class="br-note"><span>{{ icon('sparkles' if demo_mode else 'scissors') }}</span><h2>{{ 'Coba alurnya. Temukan gayamu.' if demo_mode else 'Sedikit persiapan, hasil lebih pas.' }}</h2><p>{{ 'Kamu sedang mencoba versi demo. Booking bukan pesanan layanan sungguhan. Tidak ada pembayaran, email, atau push yang dikirim.' if demo_mode else 'Datang sesuai jadwal dan siapkan referensi gaya rambut yang kamu inginkan. Diskusikan pilihanmu dengan kapster.' }}</p><a href="{{ url_for('dasbor') if is_customer else url_for('home') }}#model-rambut">Jelajahi inspirasi rambut {{ icon('arrow-right') }}</a></section>
         </aside>
     </div>
     {% if is_admin %}

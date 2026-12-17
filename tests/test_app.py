@@ -1231,6 +1231,25 @@ class BookingTests(unittest.TestCase):
         self.assertIn("Layanan, harga & jadwal", page)
         self.assertNotIn(formatted_price, self.client.get("/").get_data(as_text=True))
 
+    def test_customer_hair_gallery_stays_inside_dashboard(self):
+        with connect(self.path) as db:
+            customer_id = db.execute(
+                "INSERT INTO customers(email,name,email_verified,created) VALUES (?,?,1,?)",
+                ("styles@example.com", "Pelanggan gaya", stamp(BASE)),
+            ).lastrowid
+        with self.client.session_transaction() as customer_session:
+            customer_session["customer"] = customer_id
+        page = self.client.get("/dasbor").get_data(as_text=True)
+        self.assertIn('id="model-rambut"', page)
+        self.assertIn('class="cd-inspiration" href="#model-rambut"', page)
+        self.assertNotIn('href="/#model-rambut"', page)
+        self.assertIn('data-squeeze-gallery', page)
+        self.assertEqual(page.count('data-sq-slide data-title='), 4)
+        self.assertIn('customer-gallery.js', page)
+        self.assertIn('href="#buat-booking" data-sq-book', page)
+        for slug in ("classic-fade", "slick-back", "curly-texture", "short-fade"):
+            self.assertIn(f"hairstyles/{slug}.jpg", page)
+
     def test_project_root_resolves_from_nested_package(self):
         from backend.paths import find_root
         base = Path(self.tmp.name) / "project" / "src"

@@ -1,0 +1,26 @@
+{% set styles = [
+    ('classic-fade', 'Classic Fade', 'Rapi & klasik', 'Belahan samping yang tegas dengan gradasi pendek. Cocok sebagai referensi tampilan rapi dan terstruktur.'),
+    ('slick-back', 'Slick Back', 'Bersih & terarah', 'Bagian atas ditata ke belakang. Diskusikan panjang rambut dan produk penata rambut saat konsultasi.'),
+    ('curly-texture', 'Curly Texture', 'Tekstur natural', 'Biarkan tekstur ikal menjadi karakter utama. Bentuk potongan menyesuaikan pola ikal dan panjang rambutmu.'),
+    ('short-fade', 'Short Fade', 'Ringkas & modern', 'Sisi pendek dengan gradasi dan bagian atas yang lebih bervolume. Tunjukkan referensi ini saat datang.')
+] %}
+<section class="customer-hair-gallery panel" id="model-rambut" data-squeeze-gallery aria-labelledby="customer-hair-title">
+    <div class="sq-heading"><div><span class="eyebrow">FIND YOUR STYLE</span><h2 id="customer-hair-title">Gaya baru, tetap jadi kamu.</h2></div><p>Jelajahi model rambut di sini.<br>Ketuk foto untuk membuka referensi.</p></div>
+    <div class="sq-track" aria-label="Referensi model rambut">
+        {% for slug,name,label,description in styles %}
+        <article class="sq-slide {{ 'is-active' if loop.first else '' }}" data-sq-slide data-title="{{ name }}" data-description="{{ description }}">
+            <img src="{{ url_for('static',filename='hairstyles/' ~ slug ~ '.jpg') }}" alt="Referensi potongan {{ name }}" width="800" height="1000" loading="lazy" decoding="async">
+            <button class="sq-trigger" type="button" data-sq-select aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="sq-content-{{ slug }}" aria-label="Tampilkan {{ name }}"><span class="sq-number" aria-hidden="true">0{{ loop.index }}</span><span class="sq-collapsed-title" aria-hidden="true">{{ name }}</span></button>
+            <div class="sq-content" id="sq-content-{{ slug }}" {% if not loop.first %}hidden{% endif %}>
+                <span>{{ label }}</span><h3>{{ name }}</h3><p>{{ description }}</p><button type="button" data-sq-detail>Lihat referensi {{ icon('arrow-right') }}</button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="sq-footer"><p data-sq-status role="status" aria-live="polite">01 / 04 · Classic Fade</p><div class="sq-controls"><button type="button" data-sq-prev aria-label="Model rambut sebelumnya">{{ icon('arrow-left') }}</button><button type="button" data-sq-next aria-label="Model rambut berikutnya">{{ icon('arrow-right') }}</button></div></div>
+    <p class="sq-note">Foto sebagai referensi gaya, bukan pilihan layanan. Model belum disimpan ke booking; tunjukkan foto kepada kapster saat datang.</p>
+    <dialog class="sq-dialog" data-sq-dialog aria-labelledby="sq-dialog-title">
+        <button type="button" class="sq-dialog-close" data-sq-close aria-label="Tutup referensi">&times;</button>
+        <div class="sq-dialog-grid"><img data-sq-image alt="" width="800" height="1000"><div><span class="eyebrow">REFERENSI GAYA</span><h2 id="sq-dialog-title"></h2><p data-sq-description></p><p class="help">Hasil menyesuaikan jenis rambut dan konsultasi. Referensi ini belum disimpan ke booking.</p><a class="btn primary" href="#buat-booking" data-sq-book>Lanjut pilih layanan {{ icon('arrow-right') }}</a></div></div>
+    </dialog>
+</section>

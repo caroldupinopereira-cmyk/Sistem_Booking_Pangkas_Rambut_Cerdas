@@ -358,6 +358,7 @@ def create_app(test_config=None):
             loading_version=(ROOT / FRONTEND / STATIC / "loading.js").stat().st_mtime_ns,
             hero_version=hero_version,
             layout_version=layout_version,
+            gallery_version=(ROOT / FRONTEND / STATIC / "customer-gallery.js").stat().st_mtime_ns,
             admin_asset_version=(ROOT / FRONTEND / STATIC / "admin.css").stat().st_mtime_ns,
             shop=cfg,
             status_labels=STATUS,
