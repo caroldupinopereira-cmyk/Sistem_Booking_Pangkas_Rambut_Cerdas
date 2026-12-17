@@ -1,11 +1,14 @@
 @tailwind components;
 @tailwind utilities;
 #hero-root { width:100%; color:#18283b; }
-#hero-root .marquee-hero { isolation:isolate; background:#f7f8fa; min-height:820px; min-height:max(820px,100svh); }
+#hero-root .marquee-hero { isolation:isolate; background:#080d18; min-height:820px; min-height:max(820px,100svh); }
+#hero-root .beams-background { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 50% 15%,#152744 0%,#080d18 70%); }
+#hero-root .beams-background canvas { position:absolute; inset:0; width:100%; height:100%; filter:blur(28px); }
+#hero-root .beams-overlay { position:absolute; inset:0; background:linear-gradient(180deg,#080d1826,#080d1859 55%,#080d181a); }
 #hero-root .marquee-copy { padding:70px 24px 370px; }
-#hero-root .marquee-tagline { display:inline-block; border:1px solid #dce1e7; background:#ffffffb3; padding:8px 18px; border-radius:999px; font-size:13px; font-weight:600; color:#536173; backdrop-filter:blur(8px); }
-#hero-root h1 { font-size:clamp(48px,7vw,92px); font-weight:750; line-height:1.04; letter-spacing:-.055em; color:#18283b; margin:24px 0 0; }
-#hero-root .marquee-description { max-width:540px; font-size:18px; line-height:1.65; color:#617082; margin:24px 0 0; }
+#hero-root .marquee-tagline { display:inline-block; border:1px solid #ffffff30; background:#ffffff0d; padding:8px 18px; border-radius:999px; font-size:13px; font-weight:600; color:#d4e1f3; backdrop-filter:blur(8px); }
+#hero-root h1 { font-size:clamp(48px,7vw,92px); font-weight:750; line-height:1.04; letter-spacing:-.055em; color:#f5f8ff; margin:24px 0 0; text-shadow:0 4px 30px #080d1866; }
+#hero-root .marquee-description { max-width:540px; font-size:18px; line-height:1.65; color:#c3cfe0; margin:24px 0 0; }
 #hero-root .marquee-cta { display:inline-flex; align-items:center; justify-content:center; background:#e64c4c; color:#fff; min-height:48px; padding:13px 32px; border-radius:999px; margin-top:28px; font-size:15px; font-weight:650; text-decoration:none; box-shadow:0 8px 22px #d8484826; transition:background .2s; }
 #hero-root .marquee-cta:hover { background:#cf3838; }
 #hero-root a:focus-visible { outline:3px solid #315f8f; outline-offset:5px; }

@@ -1,5 +1,10 @@
 import { AnimatedMarqueeHero } from "@/components/ui/hero-3";
 import LoaderGrid from "@/components/ui/loader-grid";
+import { BeamsBackground } from "@/components/ui/beams-background";
+
+export function BeamsBackgroundDemo() {
+  return <div style={{ position: "relative", height: "100svh" }}><BeamsBackground /></div>;
+}
 
 export function LoaderDemo() {
   return <LoaderGrid />;

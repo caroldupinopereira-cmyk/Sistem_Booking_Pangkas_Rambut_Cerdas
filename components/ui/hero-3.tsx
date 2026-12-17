@@ -2,6 +2,7 @@
 import React from "react";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { BeamsBackground } from "@/components/ui/beams-background";
 interface AnimatedMarqueeHeroProps {
   tagline: string;
   title: React.ReactNode;
@@ -22,6 +23,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
   };
   return (
     <section className={cn("marquee-hero relative w-full overflow-hidden text-center", className)}>
+      <BeamsBackground intensity="strong" />
       <motion.div className="marquee-copy relative z-10 flex flex-col items-center"
         initial={reducedMotion ? false : "hidden"} animate="show"
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}>
