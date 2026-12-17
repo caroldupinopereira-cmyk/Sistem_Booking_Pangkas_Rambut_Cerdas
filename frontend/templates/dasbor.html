@@ -2,16 +2,16 @@
 {% block title %}Dasbor pelanggan{% endblock %}
 {% block content %}
 <div class="customer-dashboard">
-    <nav class="cd-nav" aria-label="Navigasi dasbor">
-        <a class="cd-nav-current" href="{{ url_for('dasbor') }}">{{ icon('dashboard') }} Ringkasan</a>
-        <a href="#buat-booking">{{ icon('plus') }} Booking baru</a>
-        <a href="#model-rambut">{{ icon('scissors') }} Model rambut</a>
-        <a href="#jadwal-saya">{{ icon('calendar') }} Jadwal saya</a>
-        <a href="#profil-saya">{{ icon('user') }} Profil</a>
+    <nav class="cd-nav" aria-label="Navigasi dasbor" data-customer-nav>
+        <a class="cd-nav-current" href="#ringkasan" aria-current="location"><span class="cd-nav-icon">{{ icon('overview') }}</span><span>Ringkasan</span></a>
+        <a href="#buat-booking"><span class="cd-nav-icon">{{ icon('calendar-plus') }}</span><span>Booking baru</span></a>
+        <a href="#model-rambut"><span class="cd-nav-icon">{{ icon('comb') }}</span><span>Model rambut</span></a>
+        <a href="#jadwal-saya"><span class="cd-nav-icon">{{ icon('appointment') }}</span><span>Jadwal saya</span></a>
+        <a href="#profil-saya"><span class="cd-nav-icon">{{ icon('user-card') }}</span><span>Profil</span></a>
         <span class="cd-account-label">{{ 'AKUN DEMO' if demo_mode else 'AKUN PELANGGAN' }}</span>
     </nav>
 
-    <header class="cd-heading">
+    <header class="cd-heading" id="ringkasan">
         <div><span class="eyebrow">RUANG UNTUK DIRIMU</span><h1>Halo, {{ cust.name }}.</h1><p>Gaya baru dimulai dari jadwal yang pas.</p></div>
         <span class="cd-date">{{ icon('calendar') }} {{ today|replace('-', ' / ') }} <small>WIB</small></span>
     </header>

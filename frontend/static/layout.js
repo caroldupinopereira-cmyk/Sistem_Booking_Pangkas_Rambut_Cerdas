@@ -17,3 +17,20 @@
     else window.addEventListener('resize', measure);
     window.addEventListener('pageshow', measure);
 })();
+
+(() => {
+    const navigation = document.querySelector('[data-customer-nav]');
+    if (!navigation) return;
+    const links = [...navigation.querySelectorAll('a[href^="#"]')];
+    function highlight() {
+        const current = links.find(link => link.hash === location.hash) || links[0];
+        links.forEach(link => {
+            link.classList.toggle('cd-nav-current', link === current);
+            if (link === current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        });
+    }
+    highlight();
+    window.addEventListener('hashchange', highlight);
+    window.addEventListener('pageshow', highlight);
+})();

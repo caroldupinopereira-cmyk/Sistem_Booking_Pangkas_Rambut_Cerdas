@@ -31,3 +31,17 @@ html{scroll-padding-top:calc(var(--site-header-height) + 24px)}
   .booking-detail-page .booking-receipt{padding-top:22px}
   .customer-dashboard .cd-nav{padding:7px 0;min-height:58px;margin-bottom:22px}
 }
+/* Customer navigation: unified icon tiles and an unmistakable active menu. */
+.customer-dashboard .cd-nav{gap:7px;padding:10px 12px;background:#fff;border:1px solid #e0e7ef;border-radius:15px;box-shadow:0 5px 18px #173b6306;margin-bottom:28px;min-height:76px;scrollbar-width:thin}
+.customer-dashboard .cd-nav>a{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;min-height:48px;border:1px solid transparent;border-radius:11px;color:#61758c;font-size:12px;font-weight:600;transition:background .18s,color .18s,border-color .18s}
+.cd-nav-icon{display:grid;place-items:center;width:31px;height:31px;flex-shrink:0;border-radius:9px;background:#edf3f9;color:#6283a3}
+.customer-dashboard .cd-nav .cd-nav-icon>.icon{width:18px;height:18px;stroke-width:1.7}
+.customer-dashboard .cd-nav>a:hover{background:#f3f6fa;color:#214c73;border-color:#e4ebf3}
+.customer-dashboard .cd-nav>a.cd-nav-current{background:#173b63;color:#fff;border-color:#173b63;box-shadow:0 4px 10px #173b6326}
+.customer-dashboard .cd-nav>a.cd-nav-current>.cd-nav-icon{background:#ffffff1c;color:#fff}
+.customer-dashboard .cd-nav>a:focus-visible{outline:3px solid #83afd5;outline-offset:2px}
+.customer-dashboard .cd-nav .cd-account-label{font-size:8px;letter-spacing:.14em;color:#8a9bae;white-space:nowrap;padding:0 8px;margin-left:auto}
+@media(max-width:1100px){.customer-dashboard .cd-nav>a{padding:8px 10px;font-size:11px;gap:7px}.customer-dashboard .cd-nav .cd-account-label{display:none}}
+@media(max-width:760px){.customer-dashboard .cd-nav{gap:4px;padding:7px;min-height:68px;margin-bottom:22px;border-radius:12px}.customer-dashboard .cd-nav>a{min-height:49px;padding:7px 11px;gap:7px;flex-shrink:0}.cd-nav-icon{width:27px;height:27px;border-radius:8px}.customer-dashboard .cd-nav .cd-nav-icon>.icon{width:16px;height:16px}}
+@media(max-width:540px){.customer-dashboard .cd-nav{scrollbar-width:none}.customer-dashboard .cd-nav>a{flex:1 0 auto;flex-direction:column;gap:5px;padding:7px 8px;min-width:66px;font-size:9px;border-radius:9px}.customer-dashboard .cd-nav .cd-nav-icon{width:25px;height:25px;background:transparent}.customer-dashboard .cd-nav>a.cd-nav-current>.cd-nav-icon{background:#ffffff14}}
+@media(prefers-reduced-motion:reduce){.customer-dashboard .cd-nav>a{transition:none}}

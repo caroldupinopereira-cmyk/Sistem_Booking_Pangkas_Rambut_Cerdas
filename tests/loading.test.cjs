@@ -74,7 +74,7 @@ test('header offsets follow responsive height changes without redundant writes',
     observe(element) { assert.equal(element, header); }
   }
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/layout.js'), 'utf8'), {
-    document: { querySelector: () => header, documentElement: { style: { setProperty: (key, value) => writes.push([key, value]) } } },
+    document: { querySelector: selector => selector === '[data-site-header]' ? header : null, documentElement: { style: { setProperty: (key, value) => writes.push([key, value]) } } },
     window: { ResizeObserver, addEventListener() {} }, ResizeObserver,
   });
   assert.deepEqual(writes, [['--site-header-height', '142px']]);
@@ -83,4 +83,26 @@ test('header offsets follow responsive height changes without redundant writes',
   height = 214.2;
   observerCallback();
   assert.deepEqual(writes[1], ['--site-header-height', '215px']);
+});
+
+test('customer navigation follows the current section and browser hash changes', () => {
+  const handlers = {}, location = { hash: '#model-rambut' };
+  const links = ['#ringkasan', '#buat-booking', '#model-rambut'].map(hash => ({
+    hash, attrs: {}, active: false,
+    classList: { toggle(name, value) { links.find(link => link.hash === hash).active = value; } },
+    setAttribute(name, value) { this.attrs[name] = value; },
+    removeAttribute(name) { delete this.attrs[name]; },
+  }));
+  const navigation = { querySelectorAll: () => links };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/layout.js'), 'utf8'), {
+    document: { querySelector: selector => selector === '[data-customer-nav]' ? navigation : null },
+    window: { addEventListener(name, callback) { handlers[name] = callback; } }, location,
+  });
+  assert.equal(links[2].active, true);
+  assert.equal(links[2].attrs['aria-current'], 'location');
+  location.hash = '#buat-booking'; handlers.hashchange();
+  assert.equal(links[1].active, true);
+  assert.equal(links[2].attrs['aria-current'], undefined);
+  location.hash = ''; handlers.pageshow();
+  assert.equal(links[0].active, true);
 });
