@@ -1,6 +1,15 @@
 /* Admin workspace: scoped to authenticated administration pages. */
 .admin-body{background:#f3f6fa;color:#1b2d44}
 .admin-body .topbar{height:82px;background:#fff;border-bottom:1px solid #e3e9f0;padding:0 32px}
+.admin-body .topbar .brand{color:#193754}
+.admin-body .topbar .brand small{color:#637b95}
+.admin-body .topbar .brand-logo{filter:none;mix-blend-mode:normal}
+.admin-body .topbar nav{color:#385570}
+.admin-body .topbar nav>a{color:#385570}
+.admin-body .topbar .text-btn{color:#385570}
+.admin-body .topbar nav>a:hover,.admin-body .topbar .text-btn:hover{color:#aa3543}
+.admin-body .topbar .admin-bell{color:#315779;background:#f3f7fb;border-color:#d3dfeb}
+.admin-body .topbar .notification-count{border-color:#fff}
 .admin-body .topbar .brand-name{font-size:20px}.admin-body .topbar nav{gap:20px;font-size:12px}.admin-body .nav-pill{background:#edf3f9;color:#214568;border:1px solid #dce7f1;border-radius:9px}
 .admin-body .admin-layout{grid-template-columns:238px minmax(0,1fr);min-height:calc(100svh - 82px)}
 .admin-body .sidebar{background:linear-gradient(165deg,#152d49,#0e2138);border:0;padding:32px 18px;gap:8px;color:#d8e5f3}
