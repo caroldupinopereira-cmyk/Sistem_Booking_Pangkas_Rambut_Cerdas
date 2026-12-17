@@ -65,3 +65,22 @@ test('duplicate submissions are prevented, then back navigation resets loading',
   assert.equal(p.overlay.hidden, true); assert.equal(p.attributes.has('aria-busy'), false);
   assert.equal(p.dispatch('submit', form).defaultPrevented, false);
 });
+
+test('header offsets follow responsive height changes without redundant writes', () => {
+  let height = 142, observerCallback, writes = [];
+  const header = { getBoundingClientRect: () => ({ height }) };
+  class ResizeObserver {
+    constructor(callback) { observerCallback = callback; }
+    observe(element) { assert.equal(element, header); }
+  }
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/layout.js'), 'utf8'), {
+    document: { querySelector: () => header, documentElement: { style: { setProperty: (key, value) => writes.push([key, value]) } } },
+    window: { ResizeObserver, addEventListener() {} }, ResizeObserver,
+  });
+  assert.deepEqual(writes, [['--site-header-height', '142px']]);
+  observerCallback();
+  assert.equal(writes.length, 1);
+  height = 214.2;
+  observerCallback();
+  assert.deepEqual(writes[1], ['--site-header-height', '215px']);
+});

@@ -333,6 +333,9 @@ def create_app(test_config=None):
         if hero_path.is_file():
             hero_digest.update(hero_path.read_bytes())
     hero_version = hero_digest.hexdigest()[:16]
+    layout_version = hashlib.sha256(b"".join(
+        (ROOT / FRONTEND / STATIC / name).read_bytes() for name in ("layout.css", "layout.js")
+    )).hexdigest()[:16]
 
     @app.context_processor
     def common():
@@ -354,6 +357,7 @@ def create_app(test_config=None):
             script_version=(ROOT / FRONTEND / STATIC / "app.js").stat().st_mtime_ns,
             loading_version=(ROOT / FRONTEND / STATIC / "loading.js").stat().st_mtime_ns,
             hero_version=hero_version,
+            layout_version=layout_version,
             admin_asset_version=(ROOT / FRONTEND / STATIC / "admin.css").stat().st_mtime_ns,
             shop=cfg,
             status_labels=STATUS,

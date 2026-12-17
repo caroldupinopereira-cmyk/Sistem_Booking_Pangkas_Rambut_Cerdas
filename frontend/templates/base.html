@@ -8,9 +8,11 @@
         <title>{% block title %}{{ shop.shop_name }}{% endblock %} Â· Booking Pangkas</title>
         <link rel="stylesheet" href="{{ url_for('static',filename='style.css',v=asset_version) }}">
         {% if request.path.startswith('/admin') %}<link rel="stylesheet" href="{{ url_for('static',filename='admin.css',v=admin_asset_version) }}">{% endif %}
+        <link rel="stylesheet" href="{{ url_for('static',filename='layout.css',v=layout_version) }}">
         <link rel="stylesheet" href="{{ url_for('static',filename='hero/loader.css',v=script_version) }}">
         <script src="{{ url_for('static',filename='app.js',v=script_version) }}" defer></script>
         <script src="{{ url_for('static',filename='loading.js',v=loading_version) }}" defer></script>
+        <script src="{{ url_for('static',filename='layout.js',v=layout_version) }}" defer></script>
     </head>
     <body class="{% if request.path.startswith('/admin') %}admin-body{% endif %}">
         <div class="process-overlay" data-process-overlay hidden role="status" aria-live="polite" aria-atomic="true">
@@ -24,6 +26,7 @@
         {% macro csrf_field() %}
             <input type="hidden" name="csrf" value="{{ csrf() }}">
         {% endmacro %}
+        <div class="site-header" data-site-header>
         <header class="topbar">
             <a class="brand" href="{{ url_for('home') }}" aria-label="{{ shop.shop_name }} — Beranda">
                 <img class="brand-logo" src="{{ url_for('static', filename='logo-barbershop.png') }}" alt="BarberShop" width="1178" height="422">
@@ -56,6 +59,7 @@
         {% if demo_mode %}
         <div class="demo-banner" role="note"><strong>VERSI DEMO</strong><span>Booking hanya untuk percobaan. Tidak ada email atau push yang dikirim.</span>{% if not is_customer and not is_admin %}<a href="{{ url_for('masuk') }}">Coba akun demo →</a>{% endif %}</div>
         {% endif %}
+        </div>
         {% if request.path.startswith("/admin") %}
             <div class="admin-layout">
                 <aside class="sidebar">
@@ -76,7 +80,7 @@
                 </aside>
         {% endif %}
         <main id="main"
-              class="{% if request.endpoint in ('home', 'hero') %}hero-page-main {% endif %}{% if request.endpoint == 'dasbor' %}customer-dashboard-page {% endif %}{% if request.path.startswith('/admin') %}admin-main{% else %}site-main{% endif %}">
+              class="{% if request.endpoint in ('home', 'hero') %}hero-page-main {% endif %}{% if request.endpoint == 'dasbor' %}customer-dashboard-page {% endif %}{% if request.endpoint == 'booking_detail' %}booking-detail-page {% endif %}{% if request.path.startswith('/admin') %}admin-main{% else %}site-main{% endif %}">
             {% with flashes=get_flashed_messages(with_categories=true) %}
                 {% for category,message in flashes %}
                     <div role="{{ 'alert' if category == 'error' else 'status' }}" class="flash {{ category }}" data-flash-message>{{ message }}</div>

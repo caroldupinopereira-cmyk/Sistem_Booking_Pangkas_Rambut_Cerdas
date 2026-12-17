@@ -1,0 +1,33 @@
+/* Shared positioning lives after page styles so breakpoints cannot reset it. */
+:root{--site-header-height:150px}
+html{scroll-padding-top:calc(var(--site-header-height) + 24px)}
+.site-header{position:sticky;top:0;z-index:100;flex-shrink:0}
+.site-header>.topbar,.admin-body .site-header>.topbar{position:relative;top:auto;z-index:auto}
+.site-header .demo-banner{margin:0}
+
+/* Use the page width instead of nesting two narrow, centered containers. */
+.site-main.booking-detail-page{width:100%;max-width:none;margin:0;padding:0 clamp(18px,2.5vw,56px)}
+.booking-detail-page .booking-receipt{max-width:none;width:100%;margin:0;padding-top:30px}
+.booking-detail-page .br-layout{grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:28px}
+.booking-detail-page .booking-qr-card{padding:25px}
+.booking-detail-page .booking-qr-card>p{max-width:270px;margin-left:auto;margin-right:auto}
+
+/* Keep both customer navigation levels visible without fixed pixel offsets. */
+.customer-dashboard .cd-nav{position:sticky;top:var(--site-header-height);z-index:60;background:var(--cream);margin-top:0;padding:10px 0;min-height:72px}
+.customer-dashboard [id]{scroll-margin-top:80px}
+
+@media(min-width:761px){
+  .admin-body .admin-layout{align-items:start;min-height:calc(100dvh - var(--site-header-height))}
+  .admin-body .admin-layout>.sidebar{position:sticky;top:var(--site-header-height);align-self:start;height:calc(100vh - var(--site-header-height));height:calc(100dvh - var(--site-header-height));overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+  .admin-body .admin-layout>.sidebar>a{flex-shrink:0}
+}
+@media(max-width:1000px){
+  .booking-detail-page .br-layout{grid-template-columns:minmax(0,1fr) minmax(280px,330px);gap:20px}
+}
+@media(max-width:760px){
+  .admin-body .admin-layout>.sidebar{position:sticky;top:var(--site-header-height);z-index:65;height:auto;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+  .site-main.booking-detail-page{padding:0 16px}
+  .booking-detail-page .br-layout{grid-template-columns:minmax(0,1fr);gap:22px}
+  .booking-detail-page .booking-receipt{padding-top:22px}
+  .customer-dashboard .cd-nav{padding:7px 0;min-height:58px;margin-bottom:22px}
+}
